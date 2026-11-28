@@ -1,41 +1,15 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pagina HTML di prova pubblicata con GitHub Pages.">
-  <title>La mia prima pagina | GitHub Pages</title>
-  <style>
-    :root { color-scheme: dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 28px; color: #eef4fa; background: radial-gradient(circle at 20% 20%, #245579 0%, transparent 36%), linear-gradient(135deg,#0b1528,#122b3b 75%,#0d1d24); }
-    main { width: min(100%, 700px); padding: clamp(30px,7vw,65px); border: 1px solid rgba(255,255,255,.2); border-radius: 26px; background: rgba(255,255,255,.065); box-shadow: 0 24px 70px rgba(0,0,0,.2); }
-    .eyebrow { color: #99def0; font-size: .79rem; letter-spacing: .18em; font-weight: 700; text-transform: uppercase; }
-    h1 { margin: 12px 0 17px; font-size: clamp(2.2rem,7vw,4rem); line-height: 1.08; letter-spacing: -.04em; }
-    p { max-width: 55ch; color: #c9d8e6; line-height: 1.7; font-size: 1.08rem; }
-    .status { display: inline-flex; gap: 9px; align-items: center; margin: 25px 0 0; padding: 12px 16px; border: 1px solid rgba(153,222,240,.3); border-radius: 100px; background: rgba(153,222,240,.09); font-size: .96rem; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #75e3b4; box-shadow: 0 0 13px #75e3b4; }
-    footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.15); color: #a7bdd0; font-size: .9rem; }
-    button { font: inherit; margin-top: 24px; padding: 13px 20px; background: #b6edf7; color: #10283a; border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; }
-    button:hover { background: #d3f7fc; }
-    #messaggio { font-size: .98rem; }
-  </style>
-</head>
-<body>
-  <main>
-    <div class="eyebrow">Il mio primo sito web</div>
-    <h1>Benvenuto! 👋</h1>
-    <p>Questa è una pagina HTML di prova, pronta per essere pubblicata gratuitamente online tramite <strong>GitHub Pages</strong>.</p>
-    <p>È responsive: si adatta automaticamente a computer, tablet e smartphone.</p>
-    <div class="status"><span class="dot" aria-hidden="true"></span> Pagina HTML pronta per la pubblicazione</div>
-    <div><button id="prova" type="button">Prova il pulsante</button></div>
-    <p id="messaggio" role="status" aria-live="polite"></p>
-    <footer>Realizzato come test per <strong>hubpes</strong> · HTML + CSS + JavaScript</footer>
-  </main>
-  <script>
-    document.getElementById('prova').addEventListener('click', () => {
-      document.getElementById('messaggio').textContent = 'Perfetto! Anche il codice JavaScript funziona correttamente.';
-    });
-  </script>
-</body>
-</html>
+<!doctype html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101f32">
+<meta name="description" content="Persönliches Portal mit Wetter und täglichen Outdoor-Fitnesstipps für Alta Badia.">
+<title>Hubpes · Mein Web-Portal</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 4%,#295a69 0,transparent 36%),linear-gradient(145deg,#0c1e30,#0c2932);color:#f2fafb}main{max-width:1070px;margin:auto;padding:28px 20px 70px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #3c5965;padding:6px 0 23px}.logo{font-weight:850;letter-spacing:.1em}small,.muted{color:#b4cad3}h1{font-size:clamp(2.6rem,7vw,5.2rem);line-height:1.04;letter-spacing:-.06em;margin:12px 0 19px}.hero{padding:60px 0 40px}.eyebrow{color:#a9ece0;font-size:.81rem;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.lead{font-size:1.13rem;line-height:1.65;max-width:650px;color:#cadde4}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{border:1px solid #446473;border-radius:22px;background:linear-gradient(145deg,#224454,#172f42);padding:30px;display:flex;flex-direction:column;min-height:335px;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:#9cdddd}.icon{font-size:3rem}.tag{color:#aedfd8;font-size:.75rem;letter-spacing:.12em;font-weight:800;text-transform:uppercase;margin-top:24px}h2{font-size:1.8rem;letter-spacing:-.04em;margin:8px 0 10px}.card p{line-height:1.6;color:#c9dfe2;margin:0 0 28px}.button{display:inline-flex;margin-top:auto;align-self:start;align-items:center;gap:9px;border-radius:12px;background:#b9efdf;color:#102b37;text-decoration:none;padding:12px 17px;font-weight:800}.button:hover{background:#e0fff4}footer{margin-top:42px;border-top:1px solid #3c5965;padding-top:20px;font-size:.9rem;color:#b1c9d1}@media(max-width:680px){main{padding:17px 14px 50px}.grid{grid-template-columns:1fr}.card{min-height:300px;padding:24px}.hero{padding:46px 0 31px}}
+</style></head>
+<body><main><header><span class="logo">◈ HUBPES / WEB</span><small>Mein persönliches Portal · Alta Badia</small></header>
+<section class="hero"><div class="eyebrow">Willkommen</div><h1>Alles Wichtige.<br>An einem Ort.</h1><p class="lead">Hier findest du deine Seiten rund um Wetter, Natur und Bewegung in Alta Badia. Wähle einfach das gewünschte Angebot.</p></section>
+<section class="grid" aria-label="Meine Seiten">
+<article class="card"><div class="icon" aria-hidden="true">🌦️</div><div class="tag">Wetter & Vorhersage</div><h2>Wetter in Badia</h2><p>Die offizielle Wettervorhersage der Provinz Bozen und ergänzende Prognosen von Open-Meteo: Temperaturen, Regen, Schnee und die kommenden sieben Tage.</p><a class="button" href="meteo.html">Wetterseite öffnen ↗</a></article>
+<article class="card"><div class="icon" aria-hidden="true">🏔️</div><div class="tag">Natur & Fitness</div><h2>Aktiv in Alta Badia</h2><p>Jeden Tag eine neue Idee für Bewegung in der Natur – mit Ausdauertraining, Wetterhinweisen und Vorschlägen für 30, 60 oder 90 Minuten.</p><a class="button" href="aktiv.html">Sporttipps ansehen ↗</a></article>
+</section>
+<footer>© Hubpes · GitHub Pages · Weitere Seiten können jederzeit ergänzt werden.</footer>
+</main></body></html>

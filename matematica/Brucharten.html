@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizzazione grafica di frazioni v1.8 - Maestro Hubert</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; padding: 10px; margin: 0; overflow: hidden; user-select: none; }
+        .container { max-width: 1100px; margin: auto; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        
+        #header-tools { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 10px; }
+        
+        .stats-wrapper { display: flex; flex-direction: column; gap: 5px; }
+        .global-stats-row { display: flex; gap: 5px; align-items: center; }
+        .stat-box { padding: 4px 8px; border-radius: 6px; font-weight: bold; color: white; font-size: 0.8em; min-width: 40px; text-align: center; }
+        .stat-done { background: #27ae60; }
+        .stat-err { background: #e74c3c; }
+        .time-box { font-size: 0.7em; color: #7f8c8d; line-height: 1.2; background: #f8f9fa; padding: 4px; border-radius: 4px; border: 1px solid #e2e8f0; }
+
+        .streak-config { display: flex; align-items: center; gap: 5px; font-size: 0.75em; color: #34495e; font-weight: bold; }
+        #streak-target { width: 30px; padding: 1px; border: 1px solid #bdc3c7; border-radius: 4px; text-align: center; }
+
+        .controls-group { display: flex; align-items: center; gap: 8px; }
+        .level-selector { background: #34495e; color: white; padding: 5px 8px; border-radius: 6px; font-size: 0.85em; display: flex; align-items: center; gap: 4px; }
+        #lvl-select { background: #2c3e50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+
+        .btn { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85em; }
+        .btn-lang { background: #9b59b6; color: white; }
+        .btn-hide { background: #34495e; color: white; }
+        .btn-rules { background: #f39c12; color: white; font-size: 1.2em; touch-action: none; }
+
+        .main-content { display: flex; gap: 20px; background: #f8fafc; border-radius: 15px; padding: 15px; align-items: center; min-height: 320px; }
+        .left-side { flex: 1.2; display: flex; justify-content: center; align-items: center; }
+        #canvas-container { visibility: hidden; background: white; border-radius: 10px; border: 1px solid #e2e8f0; padding: 10px; }
+        .right-side { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 15px; border-left: 2px solid #e2e8f0; padding-left: 20px; }
+
+        .fractions-display { display: flex; align-items: center; gap: 20px; font-size: 2.5em; font-weight: bold; color: #2c3e50; }
+        .fraction-view { display: flex; flex-direction: column; align-items: center; }
+        .frac-line { border-bottom: 4px solid #2c3e50; width: 50px; margin: 2px 0; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+        .opt-btn { padding: 12px; border: 2px solid #bdc3c7; border-radius: 8px; background: white; cursor: pointer; font-weight: bold; font-size: 0.85em; }
+        .opt-btn.correct { background-color: #d4edda !important; border-color: #2ecc71 !important; }
+        .opt-btn.wrong { background-color: #f8d7da !important; border-color: #e74c3c !important; }
+
+        /* Modal Regole (Hold style) */
+        #rules-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 500px; background: white; border-radius: 15px; z-index: 2000; box-shadow: 0 0 0 1000px rgba(0,0,0,0.6); padding: 20px; border: 3px solid #f39c12; pointer-events: none; }
+        .modal-header { font-weight: bold; color: #f39c12; border-bottom: 2px solid #f39c12; margin-bottom: 15px; padding-bottom: 5px; text-align: center; font-size: 1.2em; }
+        .terminology-box { background: #fffde7; padding: 10px; border-radius: 8px; border: 1px dashed #f39c12; margin-bottom: 15px; text-align: center; font-size: 0.9em; }
+        .rule-line { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #f39c12; font-size: 0.85em; }
+
+        .version-label { position: fixed; bottom: 5px; right: 10px; font-size: 10px; color: #bdc3c7; }
+        .info-box { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80%; max-width: 400px; background: white; border: 3px solid #27ae60; padding: 20px; border-radius: 15px; z-index: 1000; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="header-tools">
+        <div class="stats-wrapper">
+            <div class="global-stats-row">
+                <div class="stat-box stat-done">✅ <span id="count-done">0</span></div>
+                <div class="stat-box stat-err">❌ <span id="count-err">0</span></div>
+                <div class="streak-config">🔥 <span id="current-streak">0</span>/<input type="number" id="streak-target" value="5" min="1"></div>
+            </div>
+            <div class="time-box">
+                <div id="start-time">Inizio: --:--:--</div>
+                <div id="total-time">Tempo: 00:00</div>
+            </div>
+        </div>
+        
+        <div class="controls-group">
+            <button class="btn btn-rules" id="rules-trigger">💡</button>
+            <div class="level-selector">Lvl: <select id="lvl-select" onchange="resetAndGenerate()"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+            <button class="btn btn-lang" onclick="toggleLang()">IT/DE</button>
+            <button class="btn btn-hide" onclick="toggleCanvas()">👁️</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="left-side">
+            <div id="canvas-container">
+                <canvas id="fractionCanvas" width="500" height="250"></canvas>
+            </div>
+        </div>
+        <div class="right-side">
+            <div class="fractions-display" id="display-area"></div>
+            <div class="options-grid" id="options-container"></div>
+        </div>
+    </div>
+</div>
+
+<div id="rules-modal">
+    <div class="modal-header" id="modal-title"></div>
+    <div class="terminology-box" id="term-box"></div>
+    <div id="rules-text" class="rules-content"></div>
+</div>
+
+<div id="promo-box" class="info-box" onclick="closePromoAndNext()"><h4 id="promo-title"></h4><div id="promo-content"></div><br><button class="btn" style="background:#27ae60; color:white;">OK</button></div>
+<div class="version-label">Visualizzazione grafica di frazioni Ver. 1.8 - Maestro Hubert</div>
+
+<script>
+let currentLang = 'it', stats = { done: 0, err: 0, streak: 0 }, isSolved = false, isFinished = false, currentProblem = {};
+let startTime, timerInterval;
+
+const translations = {
+    it: {
+        rulesTitle: "Regole Lampo",
+        term: "<b>Numeratore:</b> parti prese (sopra)<br><b>Denominatore:</b> parti totali (sotto)",
+        rules: [
+            "<b>Propria:</b> Numeratore < Denominatore",
+            "<b>Impropria:</b> Numeratore > Denominatore (non multiplo)",
+            "<b>Apparente:</b> Numeratore è multiplo del Denominatore",
+            "<b>Complementare:</b> La loro somma forma l'intero",
+            "<b>Riducibile:</b> Si può semplificare (divisori comuni)",
+            "<b>Equivalente:</b> Stesso valore, numeri diversi"
+        ],
+        types: { propria: "Propria", impropria: "Impropria", apparente: "Apparente", complementare: "Complementare", equivalente: "Equivalente", riducibile: "Riducibile" }
+    },
+    de: {
+        rulesTitle: "Blitzregeln",
+        term: "<b>Zähler:</b> genommene Teile (oben)<br><b>Nenner:</b> Gesamtteile (unten)",
+        rules: [
+            "<b>Echter Bruch:</b> Zähler < Nenner",
+            "<b>Unechter Bruch:</b> Zähler > Nenner",
+            "<b>Scheinbruch:</b> Zähler ist Vielfaches vom Nenner",
+            "<b>Ergänzungsbruch:</b> Zusammen ergeben sie ein Ganzes",
+            "<b>Kürzbar:</b> Gemeinsame Teiler vorhanden",
+            "<b>Gleichwertig:</b> Gleicher Wert, andere Zahlen"
+        ],
+        types: { propria: "Echter Bruch", impropria: "Unechter Bruch", apparente: "Scheinbruch", complementare: "Ergänzungsbruch", equivalente: "Gleichwertig", riducibile: "Kürzbar" }
+    }
+};
+
+function initTimer() {
+    startTime = new Date();
+    document.getElementById('start-time').innerText = "Inizio: " + startTime.toLocaleTimeString();
+    timerInterval = setInterval(() => {
+        let diff = Math.floor((new Date() - startTime) / 1000);
+        let m = Math.floor(diff / 60).toString().padStart(2, '0');
+        let s = (diff % 60).toString().padStart(2, '0');
+        document.getElementById('total-time').innerText = `Tempo: ${m}:${s}`;
+    }, 1000);
+}
+
+// Gestione Regole (Hold to View)
+const btnRules = document.getElementById('rules-trigger');
+const modalRules = document.getElementById('rules-modal');
+
+const showRules = () => {
+    const t = translations[currentLang];
+    document.getElementById('modal-title').innerText = t.rulesTitle;
+    document.getElementById('term-box').innerHTML = t.term;
+    document.getElementById('rules-text').innerHTML = t.rules.map(r => `<div class="rule-line">${r}</div>`).join('');
+    modalRules.style.display = 'block';
+};
+const hideRules = () => { modalRules.style.display = 'none'; };
+
+btnRules.addEventListener('mousedown', showRules);
+btnRules.addEventListener('mouseup', hideRules);
+btnRules.addEventListener('mouseleave', hideRules);
+btnRules.addEventListener('touchstart', (e) => { e.preventDefault(); showRules(); });
+btnRules.addEventListener('touchend', hideRules);
+
+function generate() {
+    if (isFinished) return;
+    isSolved = false;
+    const lvl = parseInt(document.getElementById('lvl-select').value);
+    const pool = ['propria', 'impropria', 'apparente'];
+    if (lvl >= 2) pool.push('complementare'); if (lvl >= 3) pool.push('riducibile'); if (lvl >= 4) pool.push('equivalente');
+
+    let type = pool[Math.floor(Math.random() * pool.length)];
+    let n1, d1, n2=0, d2=0;
+    switch(type) {
+        case 'propria': d1 = 5+Math.floor(Math.random()*4); n1 = 1+Math.floor(Math.random()*(d1-1)); break;
+        case 'impropria': d1 = 2+Math.floor(Math.random()*3); n1 = d1 + 1 + Math.floor(Math.random()*2); if(n1%d1===0) n1++; break;
+        case 'apparente': d1 = 2+Math.floor(Math.random()*2); n1 = d1 * 2; break;
+        case 'complementare': d1 = 5+Math.floor(Math.random()*3); n1 = 1+Math.floor(Math.random()*(d1-1)); n2 = d1-n1; d2 = d1; break;
+        case 'riducibile': n1 = 2; d1 = 4; break; 
+        case 'equivalente': d1=2; n1=1; n2=2; d2=4; break;
+    }
+    currentProblem = { type, n1, d1, n2, d2, isPair: (n2>0) };
+    renderProblem(); renderOptions(); drawAll();
+}
+
+function renderProblem() {
+    const area = document.getElementById('display-area');
+    let h = `<div class="fraction-view"><div>${currentProblem.n1}</div><div class="frac-line"></div><div>${currentProblem.d1}</div></div>`;
+    if (currentProblem.isPair) h += `<span>&</span><div class="fraction-view"><div>${currentProblem.n2}</div><div class="frac-line"></div><div>${currentProblem.d2}</div></div>`;
+    area.innerHTML = h;
+}
+
+function renderOptions() {
+    const container = document.getElementById('options-container'); container.innerHTML = "";
+    const lvl = parseInt(document.getElementById('lvl-select').value);
+    const pool = ['propria', 'impropria', 'apparente'];
+    if (lvl >= 2) pool.push('complementare'); if (lvl >= 3) pool.push('riducibile'); if (lvl >= 4) pool.push('equivalente');
+    pool.forEach(k => {
+        const b = document.createElement('button'); b.className = 'opt-btn'; b.innerText = translations[currentLang].types[k];
+        b.onclick = () => {
+            if(isSolved) return;
+            if(k === currentProblem.type) { b.classList.add('correct'); isSolved = true; stats.done++; stats.streak++; proceed(); }
+            else { b.classList.add('wrong'); stats.err++; stats.streak = 0; }
+            updateStatsUI();
+        };
+        container.appendChild(b);
+    });
+}
+
+function drawAll() {
+    const canvas = document.getElementById('fractionCanvas'), ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 500, 250);
+    if (currentProblem.isPair) {
+        drawSet(ctx, currentProblem.n1, currentProblem.d1, 130, 125, 35, 240);
+        ctx.font = "bold 30px Arial"; ctx.fillStyle = "#2c3e50"; ctx.textAlign = "center"; ctx.fillText("&", 250, 135);
+        drawSet(ctx, currentProblem.n2, currentProblem.d2, 370, 125, 35, 240);
+    } else { drawSet(ctx, currentProblem.n1, currentProblem.d1, 250, 125, 45, 450); }
+}
+
+function drawSet(ctx, n, d, centerX, centerY, baseRadius, maxWidth) {
+    const numFigs = Math.ceil(n / d);
+    let radius = baseRadius; let spacing = radius * 2.3;
+    if (numFigs * spacing > maxWidth) { radius = (maxWidth / numFigs) / 2.3; spacing = radius * 2.3; }
+    const startX = centerX - ((numFigs - 1) * spacing) / 2;
+    for (let f = 0; f < numFigs; f++) {
+        const cx = startX + (f * spacing), cy = centerY;
+        const fill = Math.min(d, n - (f * d));
+        for (let i = 0; i < d; i++) {
+            ctx.beginPath(); ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, i * (2 * Math.PI / d) - Math.PI/2, (i + 1) * (2 * Math.PI / d) - Math.PI/2);
+            ctx.fillStyle = i < fill ? "#3498db" : "white"; ctx.fill();
+            ctx.strokeStyle = "#2c3e50"; ctx.lineWidth = 2; ctx.stroke();
+        }
+    }
+}
+
+function updateStatsUI() {
+    document.getElementById('count-done').innerText = stats.done;
+    document.getElementById('count-err').innerText = stats.err;
+    document.getElementById('current-streak').innerText = stats.streak;
+}
+
+function proceed() {
+    if (stats.streak >= parseInt(document.getElementById('streak-target').value)) {
+        const lvl = parseInt(document.getElementById('lvl-select').value);
+        document.getElementById('promo-title').innerText = currentLang === 'it' ? "Bravo!" : "Gut!";
+        document.getElementById('promo-content').innerText = lvl < 5 ? (currentLang === 'it' ? "Passi al livello " : "Stufe ") + (lvl + 1) : (currentLang === 'it' ? "Finito!" : "Fertig!");
+        document.getElementById('promo-box').style.display = 'block';
+    } else { setTimeout(generate, 1000); }
+}
+
+function closePromoAndNext() {
+    document.getElementById('promo-box').style.display = 'none';
+    let lvl = document.getElementById('lvl-select');
+    if (parseInt(lvl.value) < 5) { lvl.value = parseInt(lvl.value) + 1; resetAndGenerate(); }
+    else location.reload();
+}
+
+function toggleLang() { currentLang = (currentLang === 'it') ? 'de' : 'it'; renderOptions(); }
+function toggleCanvas() { const c = document.getElementById('canvas-container'); c.style.visibility = (c.style.visibility === 'visible') ? 'hidden' : 'visible'; }
+function resetAndGenerate() { stats.streak = 0; updateStatsUI(); generate(); }
+
+window.onload = () => { initTimer(); generate(); };
+</script>
+</body>
+</html>

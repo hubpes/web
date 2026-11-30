@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Tabelline 🚀</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #FFD93D;
+      --orange: #FF6B35;
+      --pink: #FF6B9D;
+      --purple: #7B2FBE;
+      --blue: #4CC9F0;
+      --green: #06D6A0;
+      --red: #EF233C;
+      --dark: #1A1A2E;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--white);
+    }
+
+    /* background handled by floating numbers */
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 15px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .lang-bar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 15px;
+      max-width: 720px;
+    }
+    .lang-btn {
+      font-size: 26px;
+      cursor: pointer;
+      filter: grayscale(1) brightness(0.6);
+      transition: all 0.3s;
+      background: none;
+      border: none;
+      border-radius: 50%;
+      padding: 4px;
+    }
+    .lang-btn.active { filter: grayscale(0) brightness(1); transform: scale(1.3); }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255,255,255,0.12);
+      padding: 28px 24px;
+      border-radius: 28px;
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .mascot {
+      font-size: 64px;
+      display: block;
+      margin: 0 auto 12px;
+      animation: bounce 2s ease-in-out infinite;
+      line-height: 1;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .hero-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(22px, 5vw, 36px);
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--blue);
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .setup-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    .input-group { display: flex; flex-direction: column; gap: 4px; }
+    .input-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue);
+    }
+    .input-setup {
+      padding: 10px 14px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      outline: none;
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      transition: border-color 0.2s;
+    }
+    .input-setup::placeholder { color: rgba(255,255,255,0.4); }
+    .input-setup:focus { border-color: var(--yellow); }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .btn-start {
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      color: #1a1a2e;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: 'Fredoka One', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,107,53,0.5);
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 1px;
+    }
+    .btn-start:hover { transform: scale(1.05); }
+    .btn-start:active { transform: scale(0.97); }
+
+    .btn-exit {
+      background: linear-gradient(135deg, var(--green), #028a6a);
+      color: #1a1a2e;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: 'Fredoka One', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(6,214,160,0.4);
+      transition: transform 0.15s;
+      margin-top: 10px;
+    }
+    .btn-exit:hover { transform: scale(1.05); }
+
+    /* HISTORY */
+    .history-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 22px;
+      background: rgba(255,255,255,0.04);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .hist-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px;
+      color: var(--yellow);
+      margin-bottom: 14px;
+    }
+    .hist-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .hist-table th {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      color: white;
+      padding: 10px 8px;
+      font-weight: 800;
+    }
+    .hist-table th:first-child { border-radius: 10px 0 0 10px; }
+    .hist-table th:last-child { border-radius: 0 10px 10px 0; }
+    .hist-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+    }
+    .hist-table tr:last-child td { border-bottom: none; }
+
+    /* PLAYING */
+    .play-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+      gap: 20px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      border-radius: 50px;
+      transition: width 0.5s ease;
+    }
+
+    .play-card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(12px);
+      border: 3px solid rgba(255,255,255,0.15);
+      border-radius: 32px;
+      padding: 40px 30px 32px;
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    .timer-badge {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      background: none;
+      color: rgba(255,255,255,0.28);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    .question-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(36px, 7vw, 68px);
+      color: white;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: nowrap;
+      margin: 28px 0 0;
+    }
+
+    .input-field {
+      width: 160px;
+      height: 74px;
+      border: 4px solid var(--yellow);
+      border-radius: 20px;
+      font-size: 36px;
+      font-family: 'Fredoka One', cursive;
+      text-align: center;
+      font-weight: 900;
+      outline: none;
+      background: rgba(255,217,61,0.12);
+      color: var(--yellow);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(255,217,61,0.2);
+    }
+    .input-field:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 30px rgba(255,107,53,0.4);
+    }
+
+    .btn-next {
+      width: 74px;
+      height: 74px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 32px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(123,47,190,0.4);
+      transition: transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-next:hover { transform: scale(1.08); }
+
+    /* LIGHTBULB TOOLTIP */
+    .hint-btn {
+      background: none;
+      border: none;
+      font-size: 34px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.15s;
+      display: block;
+      margin: 0 auto 6px;
+    }
+    .hint-btn:active { transform: scale(1.15); }
+
+    .hint-popup {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15,12,41,0.97);
+      border: 2px solid var(--yellow);
+      border-radius: 18px;
+      padding: 18px 22px;
+      width: 720px;
+      max-width: 90vw;
+      text-align: left;
+      z-index: 100;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      pointer-events: none;
+    }
+    .hint-popup p {
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.6;
+      margin: 0;
+    }
+    .hint-popup strong { color: var(--yellow); }
+
+    .hint-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    /* END SCREEN */
+    .end-header {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(26px, 6vw, 44px);
+      background: linear-gradient(90deg, var(--yellow), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+    .trophy { font-size: 56px; display: block; margin-bottom: 8px; animation: bounce 1.5s ease-in-out infinite; }
+
+    .score-pills {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 10px 0 20px;
+    }
+    .pill {
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .pill-green { background: rgba(6,214,160,0.2); color: var(--green); border: 2px solid var(--green); }
+    .pill-red { background: rgba(239,35,60,0.2); color: #ff6b6b; border: 2px solid #ff6b6b; }
+    .pill-blue { background: rgba(76,201,240,0.2); color: var(--blue); border: 2px solid var(--blue); }
+
+    .corr-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px;
+      color: var(--pink);
+      margin-bottom: 14px;
+    }
+
+    .correction-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(239,35,60,0.3);
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin-bottom: 10px;
+    }
+    .corr-q {
+      font-family: 'Fredoka One', cursive;
+      font-size: 26px;
+      color: white;
+    }
+    @keyframes blink-red {
+      0%,100% { border-color: var(--red); background: rgba(239,35,60,0.1); }
+      50% { border-color: #ff0000; background: rgba(239,35,60,0.35); box-shadow: 0 0 12px rgba(239,35,60,0.6); }
+    }
+    .input-corr.blink { animation: blink-red 0.4s ease 3; }
+
+    .input-corr {
+      width: 110px;
+      padding: 7px 10px;
+      border: 2px solid var(--red);
+      border-radius: 12px;
+      font-size: 22px;
+      text-align: center;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      background: rgba(239,35,60,0.1);
+      color: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-corr.ok {
+      border-color: var(--green);
+      background: rgba(6,214,160,0.15);
+      color: var(--green);
+    }
+
+    /* FLOATING STARS */
+    .floating-stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      animation: float linear infinite;
+      opacity: 0.5;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    .version-tag {
+      position: fixed;
+      bottom: 10px;
+      right: 15px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      font-weight: 700;
+      z-index: 999;
+    }
+
+    .name-error { color: #FF6B9D; font-size: 12px; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="floating-stars" id="stars"></div>
+<div id="root"></div>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  const bgItems = [
+    '÷2','÷3','÷4','÷5','÷6','÷7','÷8','÷9',
+    '7,5','1,1','1,3','6,2','2,4','9,6','8,1','4,5',
+    '5,4','3,6','9,2','8,2','6,4','7,2','8,6','9,1',
+    '47:6','63:8','87:9','78:8','89:9','72:9',
+    '0,5','0,3','0,7','0,4','0,6','0,8','0,2','0,1',
+    '3,5','7,1','5,3','8,3','4,7','6,5','9,7','3,8',
+    '=','÷','2','3','4','5','6','7','8','9'
+  ];
+  const colors = ['rgba(255,217,61,0.22)','rgba(76,201,240,0.18)','rgba(255,107,157,0.18)','rgba(6,214,160,0.16)','rgba(255,107,53,0.18)','rgba(123,47,190,0.18)'];
+  for(let i=0; i<30; i++) {
+    const s = document.createElement('span');
+    s.className = 'star';
+    s.textContent = bgItems[Math.floor(Math.random()*bgItems.length)];
+    s.style.left = Math.random()*100 + '%';
+    s.style.animationDuration = (10 + Math.random()*16) + 's';
+    s.style.animationDelay = (-Math.random()*20) + 's';
+    s.style.fontSize = (18 + Math.random()*18) + 'px';
+    s.style.fontFamily = "'Fredoka One', cursive";
+    s.style.fontWeight = '700';
+    s.style.color = colors[Math.floor(Math.random()*colors.length)];
+    s.style.opacity = '0.75';
+    s.style.whiteSpace = 'nowrap';
+    starsEl.appendChild(s);
+  }
+</script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const translations = {
+  it: {
+    welcome: "Ciao", with: "Mi esercito con Maestro Hubert! 🦁",
+    nameLabel: "Il mio nome", timeLabel: "Minuti",
+    start: "COMINCIA! 🚀",
+    history: "I miei risultati 📊",
+    date: "Data", hour: "Ora", tSet: "Min", total: "Tot.", errors: "Errori", fixed: "Corr.", avg: "Media (s)",
+    next: "➔", congrats: "Esercizio Concluso!",
+    back: "💾 Salva ed Esci",
+    correctTitle: "Correggi gli errori! ✏️",
+    nameRequired: "Inserisci il tuo nome! 👆",
+    pressEnter: "Premi INVIO per confermare"
+  },
+  de: {
+    welcome: "Hallo", with: "Ich übe mit Lehrer Hubert! 🦁",
+    nameLabel: "Mein Name", timeLabel: "Minuten",
+    start: "LOS! 🚀",
+    history: "Meine Ergebnisse 📊",
+    date: "Datum", hour: "Uhr", tSet: "Min", total: "Ges.", errors: "Fehler", fixed: "Korr.", avg: "Schnitt (s)",
+    next: "➔", congrats: "Übung beendet!",
+    back: "💾 Speichern & Home",
+    correctTitle: "Fehler korrigieren! ✏️",
+    nameRequired: "Gib deinen Namen ein! 👆",
+    pressEnter: "ENTER drücken zum Bestätigen"
+  },
+  en: {
+    welcome: "Hello", with: "Practicing with Teacher Hubert! 🦁",
+    nameLabel: "My name", timeLabel: "Minutes",
+    start: "START! 🚀",
+    history: "My results 📊",
+    date: "Date", hour: "Time", tSet: "Min", total: "Tot.", errors: "Errors", fixed: "Corr.", avg: "Avg (s)",
+    next: "➔", congrats: "Exercise Finished!",
+    back: "💾 Save & Home",
+    correctTitle: "Fix the errors! ✏️",
+    nameRequired: "Enter your name! 👆",
+    pressEnter: "Press ENTER to confirm"
+  }
+};
+
+const bancaDati = [
+  {q:"47:6=",a:"7,5"},{q:"3:2=",a:"1,1"},{q:"9:6=",a:"1,3"},{q:"50:8=",a:"6,2"},{q:"16:6=",a:"2,4"},{q:"12:5=",a:"2,2"},{q:"22:7=",a:"3,1"},{q:"6:9=",a:"0,6"},{q:"27:7=",a:"3,6"},{q:"41:9=",a:"4,5"},{q:"39:7=",a:"5,4"},{q:"2:2=",a:"1"},{q:"29:4=",a:"7,1"},{q:"28:4=",a:"7"},{q:"6:7=",a:"0,6"},{q:"9:3=",a:"3"},{q:"44:8=",a:"5,4"},{q:"78:9=",a:"8,6"},{q:"4:3=",a:"1,1"},{q:"27:3=",a:"9"},{q:"21:4=",a:"5,1"},{q:"4:4=",a:"1"},{q:"58:8=",a:"7,2"},{q:"57:9=",a:"6,3"},{q:"10:5=",a:"2"},{q:"87:9=",a:"9,6"},{q:"16:5=",a:"3,1"},{q:"37:9=",a:"4,1"},{q:"49:6=",a:"8,1"},{q:"20:4=",a:"5"},{q:"18:2=",a:"9"},{q:"58:6=",a:"9,4"},{q:"42:5=",a:"8,2"},{q:"40:6=",a:"6,4"},{q:"15:6=",a:"2,3"},{q:"38:4=",a:"9,2"},{q:"40:9=",a:"4,4"},{q:"17:7=",a:"2,3"},{q:"36:9=",a:"4"},{q:"29:3=",a:"9,2"},{q:"22:4=",a:"5,2"},{q:"18:4=",a:"4,2"},{q:"50:6=",a:"8,2"},{q:"73:8=",a:"9,1"},{q:"1:5=",a:"0,1"},{q:"37:5=",a:"7,2"},{q:"23:4=",a:"5,3"},{q:"8:2=",a:"4"},{q:"63:8=",a:"7,7"},{q:"2:7=",a:"0,2"},{q:"53:6=",a:"8,5"},{q:"29:8=",a:"3,5"},{q:"7:3=",a:"2,1"},{q:"22:8=",a:"2,6"},{q:"13:3=",a:"4,1"},{q:"76:9=",a:"8,4"},{q:"13:7=",a:"1,6"},{q:"61:7=",a:"8,5"},{q:"16:2=",a:"8"},{q:"55:9=",a:"6,1"},{q:"33:6=",a:"5,3"},{q:"59:9=",a:"6,5"},{q:"32:5=",a:"6,2"},{q:"13:8=",a:"1,5"},{q:"58:9=",a:"6,4"},{q:"47:9=",a:"5,2"},{q:"80:9=",a:"8,8"},{q:"39:5=",a:"7,4"},{q:"43:8=",a:"5,3"},{q:"4:2=",a:"2"},{q:"15:7=",a:"2,1"},{q:"50:9=",a:"5,5"},{q:"55:8=",a:"6,7"},{q:"8:9=",a:"0,8"},{q:"11:4=",a:"2,3"},{q:"18:8=",a:"2,2"},{q:"49:7=",a:"7"},{q:"1:6=",a:"0,1"},{q:"69:9=",a:"7,6"},{q:"77:8=",a:"9,5"},{q:"40:7=",a:"5,5"},{q:"33:4=",a:"8,1"},{q:"31:6=",a:"5,1"},{q:"65:9=",a:"7,2"},{q:"51:7=",a:"7,2"},{q:"83:9=",a:"9,2"},{q:"10:8=",a:"1,2"},{q:"10:9=",a:"1,1"},{q:"50:7=",a:"7,1"},{q:"63:9=",a:"7"},{q:"5:4=",a:"1,1"},{q:"5:7=",a:"0,5"},{q:"49:8=",a:"6,1"},{q:"22:6=",a:"3,4"},{q:"6:5=",a:"1,1"},{q:"67:8=",a:"8,3"},{q:"35:7=",a:"5"},{q:"3:4=",a:"0,3"},{q:"28:9=",a:"3,1"},{q:"3:9=",a:"0,3"},{q:"25:3=",a:"8,1"},{q:"33:5=",a:"6,3"},{q:"3:5=",a:"0,3"},{q:"15:4=",a:"3,3"},{q:"10:4=",a:"2,2"},{q:"19:6=",a:"3,1"},{q:"61:8=",a:"7,5"},{q:"41:6=",a:"6,5"},{q:"32:6=",a:"5,2"},{q:"77:9=",a:"8,5"},{q:"20:9=",a:"2,2"},{q:"44:9=",a:"4,8"},{q:"22:9=",a:"2,4"},{q:"62:7=",a:"8,6"},{q:"17:3=",a:"5,2"},{q:"62:8=",a:"7,6"},{q:"33:9=",a:"3,6"},{q:"31:8=",a:"3,7"},{q:"8:6=",a:"1,2"},{q:"54:6=",a:"9"},{q:"55:7=",a:"7,6"},{q:"7:9=",a:"0,7"},{q:"33:8=",a:"4,1"},{q:"10:6=",a:"1,4"},{q:"35:8=",a:"4,3"},{q:"34:9=",a:"3,7"},{q:"74:8=",a:"9,2"},{q:"1:8=",a:"0,1"},{q:"70:8=",a:"8,6"},{q:"85:9=",a:"9,4"},{q:"11:3=",a:"3,2"},{q:"71:9=",a:"7,8"},{q:"20:7=",a:"2,6"},{q:"6:8=",a:"0,6"},{q:"26:8=",a:"3,2"},{q:"68:9=",a:"7,5"},{q:"7:5=",a:"1,2"},{q:"32:7=",a:"4,4"},{q:"32:8=",a:"4"},{q:"54:9=",a:"6"},{q:"14:9=",a:"1,5"},{q:"12:8=",a:"1,4"},{q:"23:9=",a:"2,5"},{q:"19:7=",a:"2,5"},{q:"6:6=",a:"1"},{q:"43:5=",a:"8,3"},{q:"88:9=",a:"9,7"},{q:"4:6=",a:"0,4"},{q:"37:7=",a:"5,2"},{q:"23:8=",a:"2,7"},{q:"28:7=",a:"4"},{q:"7:4=",a:"1,3"},{q:"9:7=",a:"1,2"},{q:"6:2=",a:"3"},{q:"17:4=",a:"4,1"},{q:"13:9=",a:"1,4"},{q:"36:8=",a:"4,4"},{q:"27:4=",a:"6,3"},{q:"14:8=",a:"1,6"},{q:"6:4=",a:"1,2"},{q:"21:6=",a:"3,3"},{q:"16:3=",a:"5,1"},{q:"18:9=",a:"2"},{q:"14:2=",a:"7"},{q:"48:5=",a:"9,3"},{q:"63:7=",a:"9"},{q:"20:5=",a:"4"},{q:"81:9=",a:"9"},{q:"19:8=",a:"2,3"},{q:"84:9=",a:"9,3"},{q:"38:5=",a:"7,3"},{q:"56:8=",a:"7"},{q:"18:6=",a:"3"},{q:"14:6=",a:"2,2"},{q:"86:9=",a:"9,5"},{q:"38:6=",a:"6,2"},{q:"24:9=",a:"2,6"},{q:"49:9=",a:"5,4"},{q:"30:6=",a:"5"},{q:"10:7=",a:"1,3"},{q:"68:8=",a:"8,4"},{q:"23:6=",a:"3,5"},{q:"33:7=",a:"4,5"},{q:"5:9=",a:"0,5"},{q:"3:3=",a:"1"},{q:"24:4=",a:"6"},{q:"13:2=",a:"6,1"},{q:"39:8=",a:"4,7"},{q:"89:9=",a:"9,8"},{q:"28:8=",a:"3,4"},{q:"14:3=",a:"4,2"},{q:"31:9=",a:"3,4"},{q:"75:9=",a:"8,3"},{q:"60:9=",a:"6,6"},{q:"17:8=",a:"2,1"},{q:"18:3=",a:"6"},{q:"62:9=",a:"6,8"},{q:"34:5=",a:"6,4"},{q:"60:7=",a:"8,4"},{q:"31:4=",a:"7,3"},{q:"34:6=",a:"5,4"},{q:"5:3=",a:"1,2"},{q:"8:4=",a:"2"},{q:"17:5=",a:"3,2"},{q:"51:8=",a:"6,3"},{q:"48:9=",a:"5,3"},{q:"52:9=",a:"5,7"},{q:"59:7=",a:"8,3"},{q:"2:5=",a:"0,2"},{q:"64:9=",a:"7,1"},{q:"59:6=",a:"9,5"},{q:"12:6=",a:"2"},{q:"47:7=",a:"6,5"},{q:"17:9=",a:"1,8"},{q:"26:5=",a:"5,1"},{q:"16:9=",a:"1,7"},{q:"25:7=",a:"3,4"},{q:"66:9=",a:"7,3"},{q:"73:9=",a:"8,1"},{q:"19:2=",a:"9,1"},{q:"20:6=",a:"3,2"},{q:"24:7=",a:"3,3"},{q:"31:7=",a:"4,3"},{q:"35:6=",a:"5,5"},{q:"19:9=",a:"2,1"},{q:"2:8=",a:"0,2"},{q:"8:8=",a:"1"},{q:"51:6=",a:"8,3"},{q:"46:5=",a:"9,1"},{q:"35:5=",a:"7"},{q:"3:6=",a:"0,3"},{q:"42:9=",a:"4,6"},{q:"16:8=",a:"2"},{q:"23:3=",a:"7,2"},{q:"12:9=",a:"1,3"},{q:"4:5=",a:"0,4"},{q:"7:8=",a:"0,7"},{q:"28:6=",a:"4,4"},{q:"11:2=",a:"5,1"},{q:"15:2=",a:"7,1"},{q:"20:8=",a:"2,4"},{q:"60:8=",a:"7,4"},{q:"54:8=",a:"6,6"},{q:"9:2=",a:"4,1"},{q:"9:8=",a:"1,1"},{q:"21:7=",a:"3"},{q:"12:7=",a:"1,5"},{q:"71:8=",a:"8,7"},{q:"38:9=",a:"4,2"},{q:"6:3=",a:"2"},{q:"36:4=",a:"9"},{q:"56:7=",a:"8"},{q:"38:8=",a:"4,6"},{q:"27:5=",a:"5,2"},{q:"70:9=",a:"7,7"},{q:"54:7=",a:"7,5"},{q:"36:5=",a:"7,1"},{q:"18:5=",a:"3,3"},{q:"15:5=",a:"3"},{q:"67:7=",a:"9,4"},{q:"53:7=",a:"7,4"},{q:"4:9=",a:"0,4"},{q:"1:3=",a:"0,1"},{q:"41:8=",a:"5,1"},{q:"11:6=",a:"1,5"},{q:"30:4=",a:"7,2"},{q:"39:4=",a:"9,3"},{q:"72:8=",a:"9"},{q:"20:3=",a:"6,2"},{q:"26:3=",a:"8,2"},{q:"15:9=",a:"1,6"},{q:"47:5=",a:"9,2"},{q:"39:6=",a:"6,3"},{q:"10:3=",a:"3,1"},{q:"41:5=",a:"8,1"},{q:"65:8=",a:"8,1"},{q:"24:5=",a:"4,4"},{q:"44:5=",a:"8,4"},{q:"29:9=",a:"3,2"},{q:"17:6=",a:"2,5"},{q:"9:9=",a:"1"},{q:"69:7=",a:"9,6"},{q:"27:8=",a:"3,3"},{q:"59:8=",a:"7,3"},{q:"12:4=",a:"3"},{q:"79:8=",a:"9,7"},{q:"69:8=",a:"8,5"},{q:"75:8=",a:"9,3"},{q:"45:7=",a:"6,3"},{q:"66:7=",a:"9,3"},{q:"65:7=",a:"9,2"},{q:"2:6=",a:"0,2"},{q:"18:7=",a:"2,4"},{q:"8:7=",a:"1,1"},{q:"45:9=",a:"5"},{q:"46:8=",a:"5,6"},{q:"23:7=",a:"3,2"},{q:"16:4=",a:"4"},{q:"24:6=",a:"4"},{q:"8:3=",a:"2,2"},{q:"12:3=",a:"4"},{q:"26:4=",a:"6,2"},{q:"43:7=",a:"6,1"},{q:"68:7=",a:"9,5"},{q:"46:9=",a:"5,1"},{q:"31:5=",a:"6,1"},{q:"14:7=",a:"2"},{q:"7:2=",a:"3,1"},{q:"37:8=",a:"4,5"},{q:"27:6=",a:"4,3"},{q:"34:7=",a:"4,6"},{q:"5:6=",a:"0,5"},{q:"74:9=",a:"8,2"},{q:"11:5=",a:"2,1"},{q:"42:8=",a:"5,2"},{q:"79:9=",a:"8,7"},{q:"21:8=",a:"2,5"},{q:"1:4=",a:"0,1"},{q:"25:5=",a:"5"},{q:"26:9=",a:"2,8"},{q:"45:6=",a:"7,3"},{q:"7:7=",a:"1"},{q:"47:8=",a:"5,7"},{q:"48:6=",a:"8"},{q:"37:6=",a:"6,1"},{q:"51:9=",a:"5,6"},{q:"64:8=",a:"8"},{q:"44:7=",a:"6,2"},{q:"53:8=",a:"6,5"},{q:"42:6=",a:"7"},{q:"29:6=",a:"4,5"},{q:"11:8=",a:"1,3"},{q:"26:7=",a:"3,5"},{q:"45:8=",a:"5,5"},{q:"25:4=",a:"6,1"},{q:"44:6=",a:"7,2"},{q:"78:8=",a:"9,6"},{q:"35:9=",a:"3,8"},{q:"19:5=",a:"3,4"},{q:"26:6=",a:"4,2"},{q:"7:6=",a:"1,1"},{q:"14:4=",a:"3,2"},{q:"2:3=",a:"0,2"},{q:"40:8=",a:"5"},{q:"64:7=",a:"9,1"},{q:"32:4=",a:"8"},{q:"25:8=",a:"3,1"},{q:"43:9=",a:"4,7"},{q:"11:7=",a:"1,4"},{q:"46:6=",a:"7,4"},{q:"25:9=",a:"2,7"},{q:"28:5=",a:"5,3"},{q:"16:7=",a:"2,2"},{q:"55:6=",a:"9,1"},{q:"58:7=",a:"8,2"},{q:"39:9=",a:"4,3"},{q:"29:5=",a:"5,4"},{q:"4:8=",a:"0,4"},{q:"43:6=",a:"7,1"},{q:"42:7=",a:"6"},{q:"15:3=",a:"5"},{q:"37:4=",a:"9,1"},{q:"30:9=",a:"3,3"},{q:"9:5=",a:"1,4"},{q:"24:3=",a:"8"},{q:"45:5=",a:"9"},{q:"48:8=",a:"6"},{q:"36:7=",a:"5,1"},{q:"40:5=",a:"8"},{q:"25:6=",a:"4,1"},{q:"57:7=",a:"8,1"},{q:"8:5=",a:"1,3"},{q:"82:9=",a:"9,1"},{q:"21:5=",a:"4,1"},{q:"24:8=",a:"3"},{q:"41:7=",a:"5,6"},{q:"56:9=",a:"6,2"},{q:"53:9=",a:"5,8"},{q:"76:8=",a:"9,4"},{q:"5:8=",a:"0,5"},{q:"52:6=",a:"8,4"},{q:"15:8=",a:"1,7"},{q:"5:2=",a:"2,1"},{q:"1:7=",a:"0,1"},{q:"72:9=",a:"8"},{q:"13:5=",a:"2,3"},{q:"4:7=",a:"0,4"},{q:"56:6=",a:"9,2"},{q:"38:7=",a:"5,3"},{q:"17:2=",a:"8,1"},{q:"21:3=",a:"7"},{q:"19:3=",a:"6,1"},{q:"23:5=",a:"4,3"},{q:"5:5=",a:"1"},{q:"34:4=",a:"8,2"},{q:"13:6=",a:"2,1"},{q:"3:8=",a:"0,3"},{q:"66:8=",a:"8,2"},{q:"32:9=",a:"3,5"},{q:"27:9=",a:"3"},{q:"19:4=",a:"4,3"},{q:"3:7=",a:"0,3"},{q:"49:5=",a:"9,4"},{q:"11:9=",a:"1,2"},{q:"1:9=",a:"0,1"},{q:"9:4=",a:"2,1"},{q:"13:4=",a:"3,1"},{q:"36:6=",a:"6"},{q:"57:6=",a:"9,3"},{q:"28:3=",a:"9,1"},{q:"30:5=",a:"6"},{q:"29:7=",a:"4,1"},{q:"2:9=",a:"0,2"},{q:"2:4=",a:"0,2"},{q:"46:7=",a:"6,4"},{q:"22:5=",a:"4,2"},{q:"21:9=",a:"2,3"},{q:"61:9=",a:"6,7"},{q:"52:7=",a:"7,3"},{q:"22:3=",a:"7,1"},{q:"14:5=",a:"2,4"},{q:"48:7=",a:"6,6"},{q:"57:8=",a:"7,1"},{q:"35:4=",a:"8,3"},{q:"12:2=",a:"6"},{q:"30:7=",a:"4,2"},{q:"67:9=",a:"7,4"},{q:"52:8=",a:"6,4"},{q:"30:8=",a:"3,6"},{q:"34:8=",a:"4,2"}
+];
+
+const formatDur = (s) => { const m = Math.floor(s/60); const sec = s%60; return `${m}:${sec.toString().padStart(2,'0')}`; };
+
+function App() {
+  const [lang, setLang] = useState('it');
+  const t = translations[lang];
+
+  const [phase, setPhase] = useState("start");
+  const [studentName, setStudentName] = useState(localStorage.getItem('studentName') || "");
+  const [nameError, setNameError] = useState(false);
+  const [timerMinutes, setTimerMinutes] = useState(10);
+  const [history, setHistory] = useState(() => JSON.parse(localStorage.getItem('exerciseHistory') || '[]'));
+  const [mascot, setMascot] = useState(localStorage.getItem('mascot_tab') || '🦁');
+  const [showPicker, setShowPicker] = useState(false);
+  const MASCOTS = ['🦁','🐯','🐻','🦊','🐼','🐨','🐸','🐧','🦄','🐲','🚀','⭐','🌈','🎯','🏆','🤖','👾','🎮','🦋','🌸'];
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [exercises, setExercises] = useState([]);
+  const [answer, setAnswer] = useState("");
+  const [stats, setStats] = useState({ correct:0, wrong:0, total:0, startTime:null });
+  const [playEnd, setPlayEnd] = useState(null);
+  const [wrongOps, setWrongOps] = useState([]);
+  const [corrections, setCorrections] = useState({});
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [timerActive, setTimerActive] = useState(false);
+  const inputRef = useRef(null);
+  const [showHint, setShowHint] = useState(false);
+  const [corrAttempts, setCorrAttempts] = useState({});   // attempts per op.q
+  const [corrErrors, setCorrErrors] = useState({});       // total wrong attempts per op.q
+  const [blinkField, setBlinkField] = useState(null);     // which field is blinking
+  const corrRefs = useRef({});
+  const saveBtn = useRef(null);
+
+  useEffect(() => {
+    localStorage.setItem('studentName', studentName);
+    localStorage.setItem('mascot_tab', mascot);
+  }, [studentName, mascot]);
+
+  useEffect(() => {
+    let interval;
+    if (timerActive && timeLeft > 0) {
+      interval = setInterval(() => setTimeLeft(p => p - 1), 1000);
+    } else if (timeLeft === 0 && timerActive) {
+      setTimerActive(false);
+      setPlayEnd(Date.now());
+      setPhase("end");
+    }
+    return () => clearInterval(interval);
+  }, [timerActive, timeLeft]);
+
+  // Auto-focus first correction field when end phase begins
+  useEffect(() => {
+    if (phase === 'end' && wrongOps.length > 0) {
+      setTimeout(() => corrRefs.current[wrongOps[0].q]?.focus(), 120);
+    }
+    if (phase === 'end' && wrongOps.length === 0) {
+      setTimeout(() => saveBtn.current?.focus(), 120);
+    }
+  }, [phase]);
+
+  const compareAnswers = (input, target) => {
+    const norm = (v) => {
+      let s = (v || "").toString().trim();
+      // "3," and "3,0" both mean resto 0 — treat as equal to "3"
+      s = s.replace(/,0*$/, '');   // strip trailing comma + zeros
+      return s.replace(',', '.');
+    };
+    return norm(input) === norm(target);
+  };
+
+  // Clean up a stored value: remove trailing comma (and zero) after validation
+  const cleanTrailing = (v) => (v || '').toString().replace(/,0*$/, '');
+
+  // Auto-insert comma after first digit typed: "3" -> "3," -> user types rest
+  // Returns the formatted value to store in state
+  const autoComma = (raw, prev) => {
+    // Strip everything except digits and comma
+    const digits = raw.replace(/[^0-9,]/g, '');
+    // If user is deleting (raw shorter than prev), let them delete freely
+    if (raw.length < (prev || '').length) return digits;
+    // If already has comma, just return cleaned
+    if (digits.includes(',')) return digits;
+    // Once first digit typed, append comma automatically
+    if (digits.length === 1) return digits + ',';
+    return digits;
+  };
+
+  const startApp = () => {
+    if (!studentName.trim()) { setNameError(true); return; }
+    setNameError(false);
+    const shuffled = [...bancaDati].sort(() => Math.random() - 0.5);
+    setExercises(shuffled);
+    setWrongOps([]);
+    setCorrections({});
+    setCurrentIndex(0);
+    setPlayEnd(null);
+    setStats({ correct:0, wrong:0, total:0, startTime: Date.now() });
+    setTimeLeft(timerMinutes * 60);
+    setTimerActive(true);
+    setPhase("playing");
+  };
+
+  const nextQuestion = () => {
+    if (!answer.trim()) return;
+    const cur = exercises[currentIndex];
+    const cleanedAnswer = compareAnswers(answer, cur.a) ? cleanTrailing(answer) : answer;
+    const isCorrect = compareAnswers(answer, cur.a);
+    if (!isCorrect) setWrongOps(p => [...p, cur]);
+    setStats(p => ({...p, correct: isCorrect?p.correct+1:p.correct, wrong: isCorrect?p.wrong:p.wrong+1, total: p.total+1}));
+    if (currentIndex + 1 < exercises.length) {
+      setCurrentIndex(p => p + 1);
+      setAnswer("");
+      setTimeout(() => inputRef.current?.focus(), 50);
+    } else {
+      setTimerActive(false);
+      setPlayEnd(Date.now());
+      setPhase("end");
+    }
+  };
+
+  const saveAndExit = () => {
+    const duration = ((playEnd || Date.now()) - stats.startTime) / 1000;
+    const totalCorrErrors = Object.values(corrErrors).reduce((s, v) => s + v, 0);
+    const res = {
+      date: new Date().toLocaleDateString('it-IT'),
+      hour: new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}),
+      tSet: timerMinutes, total: stats.total, wrong: stats.wrong,
+      corrErrors: totalCorrErrors,
+      avg: stats.total > 0 ? (duration / stats.total).toFixed(1) : 0
+    };
+    const newHist = [res, ...history].slice(0, 30);
+    setHistory(newHist);
+    localStorage.setItem('exerciseHistory', JSON.stringify(newHist));
+    setCorrAttempts({}); setCorrErrors({}); setBlinkField(null);
+    setPhase("start");
+  };
+
+  // ===== START =====
+  if (phase === "start") return (
+    <div className="screen">
+      <div className="lang-bar">
+        <button className={`lang-btn ${lang==='it'?'active':''}`} onClick={()=>setLang('it')}>🇮🇹</button>
+        <button className={`lang-btn ${lang==='de'?'active':''}`} onClick={()=>setLang('de')}>🇩🇪</button>
+        <button className={`lang-btn ${lang==='en'?'active':''}`} onClick={()=>setLang('en')}>🇬🇧</button>
+      </div>
+
+      <div className="card">
+        <div style={{position:'relative', display:'inline-block'}}>
+          <span className="mascot" onClick={()=>setShowPicker(!showPicker)} style={{cursor:'pointer', userSelect:'none'}} title="Cambia emoji!">{mascot}</span>
+          <span style={{position:'absolute', bottom:-4, right:-4, fontSize:14, background:'rgba(255,255,255,0.15)', borderRadius:'50%', width:22, height:22, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', pointerEvents:'none'}}>✏️</span>
+        </div>
+        {showPicker && (
+          <div style={{display:'flex', flexWrap:'wrap', justifyContent:'center', gap:8, background:'rgba(0,0,0,0.35)', borderRadius:18, padding:'12px 14px', margin:'8px auto', maxWidth:300, border:'2px solid rgba(255,255,255,0.12)'}}>
+            {MASCOTS.map(e => (
+              <span key={e} onClick={()=>{setMascot(e); setShowPicker(false);}}
+                style={{fontSize:28, cursor:'pointer', padding:4, borderRadius:10, background: e===mascot?'rgba(255,217,61,0.25)':'transparent', border: e===mascot?'2px solid #FFD93D':'2px solid transparent', transition:'all 0.15s'}}>{e}</span>
+            ))}
+          </div>
+        )}
+        {lang==='it' && <h1 className="hero-title">Esercito le tabelline del diviso 🔢</h1>}
+        {lang==='de' && <h1 className="hero-title">Ich übe das Einsdurcheins 🔢</h1>}
+        {lang==='en' && <h1 className="hero-title">I Practice Division Tables 🔢</h1>}
+        <p className="hero-sub">{t.with}</p>
+
+        <div className="setup-row">
+          <div className="input-group">
+            <span className="input-label">{t.nameLabel}</span>
+            <input
+              className="input-setup"
+              style={{border: nameError ? '2px solid #FF6B9D' : '', minWidth:180}}
+              value={studentName}
+              placeholder="✏️ Il tuo nome..."
+              onChange={e => { setStudentName(e.target.value); setNameError(false); }}
+            />
+            {nameError && <span className="name-error">{t.nameRequired}</span>}
+          </div>
+          <div className="input-group">
+            <span className="input-label">{t.timeLabel}</span>
+            <input type="number" className="input-setup" style={{width:70}} value={timerMinutes} onChange={e=>setTimerMinutes(e.target.value)} />
+          </div>
+        </div>
+
+        <button className="btn-start" onClick={startApp}>{t.start}</button>
+
+        {history.length > 0 && (
+          <div className="history-container">
+            <p className="hist-title">{t.history}</p>
+            <table className="hist-table">
+              <thead>
+                <tr>
+                  <th>{t.date}</th><th>{t.hour}</th><th>{t.tSet}</th>
+                  <th>{t.total}</th><th>{t.errors}</th><th>{t.fixed}</th><th>{t.avg}</th>
+                  <th>🗑️</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((h, i) => (
+                  <tr key={i}>
+                    <td>{h.date}</td><td>{h.hour}</td><td>{h.tSet}m</td>
+                    <td>{h.total}</td>
+                    <td style={{color: h.wrong>0?'#ff6b6b':'#06D6A0'}}>{h.wrong}</td>
+                    <td>{h.wrong===0?'-':(<>{h.corrErrors>0?'❌':'✅'}{h.corrErrors>0&&<span style={{color:'#ff6b6b',fontWeight:900,marginLeft:4}}>{h.corrErrors}</span>}</>)}</td>
+                    <td>{h.avg}s</td>
+                    <td>
+                      <button onClick={()=>setHistory(history.filter((_,j)=>j!==i))}
+                        style={{background:'none', border:'none', cursor:'pointer', fontSize:16}}>🗑️</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      <div className="version-tag">Tabelline v 1.1</div>
+    </div>
+  );
+
+  // ===== PLAYING =====
+  if (phase === "playing") {
+    const progress = (currentIndex / exercises.length) * 100;
+    return (
+      <div className="play-screen">
+        <div style={{width:'100%', maxWidth:720, position:'relative'}}>
+          {/* 3 items bottom-aligned above progress bar */}
+          <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:8}}>
+            <span style={{fontSize:13, fontWeight:800, color:'rgba(255,255,255,0.5)', lineHeight:1}}>
+              🎯 {currentIndex + 1} / {exercises.length}
+            </span>
+
+            {/* LIGHTBULB — centered */}
+            <div style={{position:'relative', textAlign:'center'}}>
+            <button
+              className="hint-btn"
+              style={{marginBottom:0}}
+              onMouseDown={() => setShowHint(true)}
+              onMouseUp={() => setShowHint(false)}
+              onMouseLeave={() => setShowHint(false)}
+              onTouchStart={e => { e.preventDefault(); setShowHint(true); }}
+              onTouchEnd={() => setShowHint(false)}
+              title="Aiuto"
+            >💡</button>
+            {showHint && (
+              <div className="hint-popup">
+                <p>
+                  {lang==='it' && <>Scrivi il <strong>quoziente</strong>, poi la <strong>virgola</strong>, poi il <strong>resto</strong>.<br/>Esempi: <strong>47 : 6</strong> → scrivi <strong>7,5</strong> (7 intero, resto 5)<br/><strong>29 : 4</strong> → scrivi <strong>7,1</strong> (7 intero, resto 1)<br/>Premi <strong>INVIO ⏎</strong> o <strong>➔</strong> per confermare.</>}
+                  {lang==='de' && <>Schreibe den <strong>Quotienten</strong>, dann ein <strong>Komma</strong>, dann den <strong>Rest</strong>.<br/>Beispiele: <strong>47 : 6</strong> → schreibe <strong>7,5</strong> (7 ganz, Rest 5)<br/><strong>29 : 4</strong> → schreibe <strong>7,1</strong> (7 ganz, Rest 1)<br/>Drücke <strong>ENTER ⏎</strong> oder <strong>➔</strong> zum Bestätigen.</>}
+                  {lang==='en' && <>Write the <strong>quotient</strong>, then a <strong>comma</strong>, then the <strong>remainder</strong>.<br/>Examples: <strong>47 : 6</strong> → write <strong>7,5</strong> (7 whole, rem. 5)<br/><strong>29 : 4</strong> → write <strong>7,1</strong> (7 whole, rem. 1)<br/>Press <strong>ENTER ⏎</strong> or <strong>➔</strong> to confirm.</>}
+                </p>
+              </div>
+            )}
+            </div>
+
+            <span style={{fontSize:13, fontWeight:800, color:'rgba(255,255,255,0.5)', lineHeight:1}}>
+              {studentName} 👤
+            </span>
+          </div>
+
+          <div className="progress-bar-wrap">
+            <div className="progress-bar-fill" style={{width: progress + '%'}}></div>
+          </div>
+        </div>
+
+        <div className="play-card">
+          <div className="timer-badge">
+            {Math.floor(timeLeft/60)}:{(timeLeft%60).toString().padStart(2,'0')}
+          </div>
+
+          <div className="input-row">
+            <span className="question-text">
+              {exercises[currentIndex].q.replace(/:/g,' : ').replace(/=/g,' =')}
+            </span>
+            <input
+              ref={inputRef}
+              className="input-field"
+              value={answer}
+              autoFocus
+              inputMode="decimal"
+              onChange={e => setAnswer(autoComma(e.target.value, answer))}
+              onKeyDown={e => e.key === 'Enter' && nextQuestion()}
+            />
+            <button className="btn-next" onClick={nextQuestion}>{t.next}</button>
+          </div>
+          <p className="hint-text">⏎ {t.pressEnter}</p>
+        </div>
+
+        <div style={{display:'flex', gap:10, marginTop:8, flexWrap:'wrap', justifyContent:'center'}}>
+          {Array.from({length: Math.min(exercises.length, 30)}).map((_, i) => (
+            <div key={i} style={{
+              width:12, height:12, borderRadius:'50%',
+              background: i < currentIndex
+                ? (!wrongOps.some(w => w === exercises[i]) ? '#06D6A0' : '#EF233C')
+                : i === currentIndex ? '#FFD93D' : 'rgba(255,255,255,0.15)',
+              transition: 'background 0.3s'
+            }}></div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ===== END =====
+  if (phase === "end") {
+    const wrong = stats.wrong;
+    const emojiResult = wrong === 0 ? '🏆' : wrong <= 2 ? '🌟' : wrong <= 5 ? '💪' : '😊';
+    const allCorrected = wrongOps.every(op => compareAnswers(corrections[op.q], op.a));
+
+    return (
+      <div className="screen">
+        <div className="card">
+          <span className="trophy">{mascot}</span>
+          <h2 className="end-header">{t.congrats}</h2>
+          <p style={{color:'rgba(255,255,255,0.6)', fontWeight:700, marginBottom:14}}>{studentName}</p>
+
+          <div className="score-pills">
+            <span className="pill pill-green">✅ {stats.correct} corrette</span>
+            {wrong > 0 && <span className="pill pill-red">❌ {wrong} errori</span>}
+            <span className="pill pill-blue">⏱ {formatDur(Math.floor(((playEnd||Date.now()) - stats.startTime)/1000))}</span>
+          </div>
+
+          {wrongOps.length > 0 && (
+            <div style={{marginTop:10}}>
+              <p className="corr-title">{t.correctTitle}</p>
+              {wrongOps.map((op, i) => {
+                const isOk = compareAnswers(corrections[op.q], op.a);
+                const attempts = corrAttempts[op.q] || 0;
+                const isBlinking = blinkField === op.q;
+                return (
+                  <div key={i} className="correction-item">
+                    <span className="corr-q">{op.q.replace(/:/g,' : ').replace(/=/g,' =')}</span>
+                    <input
+                      ref={el => corrRefs.current[op.q] = el}
+                      className={`input-corr ${isOk ? 'ok' : ''} ${isBlinking ? 'blink' : ''}`}
+                      value={corrections[op.q] || ""}
+                      inputMode="decimal"
+                      readOnly={attempts >= 3}
+                      onChange={e => {
+                        if (attempts >= 3) return;
+                        const newVal = autoComma(e.target.value, corrections[op.q] || '');
+                        setCorrections(prev => {
+                          const updated = {...prev, [op.q]: newVal};
+                          // auto-advance as soon as value is correct
+                          if (compareAnswers(newVal, op.a)) {
+                            // clean trailing comma before advancing
+                            updated[op.q] = cleanTrailing(newVal);
+                            const nextOp = wrongOps.slice(i+1).find(o => !compareAnswers(updated[o.q]||'', o.a));
+                            setTimeout(() => {
+                              if (nextOp) corrRefs.current[nextOp.q]?.focus();
+                              else saveBtn.current?.focus();
+                            }, 300);
+                          }
+                          return updated;
+                        });
+                      }}
+                      onKeyDown={e => {
+                        if (e.key !== 'Enter') return;
+                        e.preventDefault();
+                        const val = corrections[op.q] || '';
+                        if (isOk) {
+                          // move to next wrong field or save button
+                          const nextOp = wrongOps.slice(i+1).find(o => !compareAnswers(corrections[o.q], o.a));
+                          if (nextOp) setTimeout(() => corrRefs.current[nextOp.q]?.focus(), 30);
+                          else setTimeout(() => saveBtn.current?.focus(), 30);
+                          return;
+                        }
+                        if (attempts >= 3) return;
+                        const newAttempts = attempts + 1;
+                        setCorrErrors(prev => ({...prev, [op.q]: (prev[op.q]||0)+1}));
+                        if (newAttempts >= 3) {
+                          // reveal answer
+                          setCorrections(prev => ({...prev, [op.q]: op.a}));
+                          setCorrAttempts(prev => ({...prev, [op.q]: 3}));
+                          const nextOp = wrongOps.slice(i+1).find(o => !compareAnswers(corrections[o.q], o.a));
+                          setTimeout(() => {
+                            if (nextOp) corrRefs.current[nextOp.q]?.focus();
+                            else saveBtn.current?.focus();
+                          }, 80);
+                        } else {
+                          // blink on 2nd wrong attempt
+                          if (newAttempts === 2) {
+                            setBlinkField(op.q);
+                            setTimeout(() => setBlinkField(null), 1300);
+                          }
+                          setCorrAttempts(prev => ({...prev, [op.q]: newAttempts}));
+                        }
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {(wrongOps.length === 0 || allCorrected) && (
+            <button ref={saveBtn} className="btn-exit" onClick={saveAndExit}
+              onKeyDown={e => e.key==='Enter' && saveAndExit()}>{t.back}</button>
+          )}
+        </div>
+        <div className="version-tag">Tabelline v 1.1</div>
+      </div>
+    );
+  }
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

@@ -34,7 +34,7 @@ template = index.read_text(encoding="utf-8")
 def generate(directory):
     target = directory / "index.html"
     if not target.exists():
-        source = template.replace("<title>Hubpes · Mein Web-Portal</title>", "<title>" + html.escape(directory.name) + " · Hubpes</title>").replace("Alles Wichtige.<br>An einem Ort.", html.escape(directory.name)).replace('<section class="hero">', '<p><a class="button" href="../">← Zurück</a></p><section class="hero">')
+        source = template.replace("<title>Hubpes · Mein Web-Portal</title>", "<title>" + html.escape(directory.name) + " · Hubpes</title>").replace("Alles Wichtige. An einem Ort.", html.escape(directory.name)).replace('<section class="hero">', '<p><a class="button" href="../">← Zurück</a></p><section class="hero">')
         before, rest = source.split(start, 1)
         _, after = rest.split(end, 1)
         source = before + start + "\n" + end + after

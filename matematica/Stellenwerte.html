@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title id="page-title">Stellenwerte</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #3498db; --correct: #27ae60; --wrong: #e74c3c; --bg: #f4f7f6; --sidebar: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        .sidebar-left { width: 250px; background: var(--sidebar); padding: 15px; box-shadow: 2px 0 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; z-index: 10; }
+        .sidebar-right { width: 360px; background: var(--sidebar); padding: 15px; box-shadow: -2px 0 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; z-index: 10; }
+        
+        .menu-section { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+        label { display: block; margin-bottom: 4px; font-weight: bold; font-size: 0.8rem; color: #555; }
+        select, input[type="number"], input[type="text"], button { width: 100%; padding: 7px; border-radius: 6px; border: 1px solid #ddd; font-size: 0.9rem; box-sizing: border-box; }
+        
+        #student-name { border: 2px solid var(--accent); background: #f0f7fc; }
+        .stats-box { background: #2c3e50; color: white; padding: 12px; border-radius: 8px; margin-top: auto; }
+        .stat-line { display: flex; justify-content: space-between; font-family: monospace; font-size: 0.95rem; }
+
+        .main-content { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        .tafel { border-collapse: collapse; background: white; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .tafel th { background: var(--primary); color: white; padding: 6px; font-size: 0.75rem; border: 1px solid #444; width: 38px; }
+        .tafel td { border: 1px solid #ddd; padding: 6px; font-size: 1.2rem; font-weight: bold; text-align: center; color: var(--accent); min-width: 36px; height: 36px; }
+        .komma-cell { background: #fdf2f2; width: 10px !important; color: var(--wrong) !important; font-size: 1.4rem !important; }
+
+        .exercise-container { width: 100%; max-width: 450px; } 
+        .task-row { background: white; padding: 6px 10px; border-radius: 8px; margin-bottom: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .task-row.locked { opacity: 0.3; pointer-events: none; }
+        .task-content { display: flex; align-items: center; white-space: nowrap; gap: 5px; font-size: 0.9rem; }
+        
+        /* --- MODIFICA RICHIESTA: CAMPO RIDOTTO DELL'80% --- */
+        .answer-input { 
+            width: 85px !important; /* Valore fisso ridotto drasticamente */
+            min-width: 85px !important; 
+            max-width: 85px !important;
+            padding: 4px 5px !important;
+            border: 2px solid #ccc; 
+            border-radius: 4px; 
+            font-size: 1rem; 
+            text-align: center; 
+            font-weight: bold; 
+            color: var(--accent); 
+            flex: none !important; /* Impedisce l'allargamento flex */
+            background: #fff;
+            box-sizing: border-box;
+        }
+        .answer-input:focus { border-color: var(--accent); outline: none; background: #ebf5fb; }
+
+        .feedback-icon { display: flex; align-items: center; gap: 3px; min-width: 20px; font-size: 1rem; }
+        .correct-hint { font-size: 0.8rem; color: #e67e22; font-weight: bold; }
+
+        .btn-start { background: var(--accent); color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .btn-pdf { background: #27ae60; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-clear { background: transparent; color: #999; border: none; font-size: 0.7rem; cursor: pointer; text-decoration: underline; margin-top: 4px; }
+        
+        .history-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 8px; }
+        .history-table th, .history-table td { padding: 6px; border-bottom: 1px solid #eee; text-align: left; }
+        .badge { background: #ebf5fb; padding: 1px 4px; border-radius: 4px; font-size: 0.65rem; color: #2980b9; border: 1px solid #d6eaf8; }
+
+        #print-header { display: none; }
+        @media print {
+            body { background: white; display: block; height: auto; overflow: visible; }
+            .sidebar-left, .main-content, .btn-clear, .btn-pdf, #btn-start-trigger { display: none !important; }
+            .sidebar-right { width: 100%; box-shadow: none; padding: 0; }
+            #print-header { display: block; text-align: left; border-bottom: 2px solid #333; margin-bottom: 20px; padding-bottom: 10px; }
+            .history-table { width: 100%; border: 1px solid #000; }
+            .history-table th, .history-table td { border: 1px solid #000; color: black !important; }
+            h3 { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar-left">
+    <h2 id="txt-settings">Impostazioni</h2>
+    <div class="menu-section"><label id="lbl-name">Nome Alunno</label><input type="text" id="student-name" oninput="saveSettings()"></div>
+    <div class="menu-section">
+        <label id="lbl-lang">Lingua / Sprache</label>
+        <select id="lang-select" onchange="initApp(false); saveSettings()"><option value="it">Italiano</option><option value="de">Deutsch</option></select>
+    </div>
+    <div class="menu-section"><label id="lbl-count">Numero compiti</label><input type="number" id="task-count" oninput="saveSettings()"></div>
+    <div class="menu-section">
+        <label id="lbl-dist">Distanza max tra i valori</label>
+        <select id="dist-select" onchange="saveSettings()"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+    </div>
+    <div class="menu-section">
+        <label id="lbl-diff">Tipo Modus</label>
+        <select id="diff-select" onchange="saveSettings()"><option value="1" id="opt-diff1">Senza virgola</option><option value="2" id="opt-diff2">Con virgola</option></select>
+    </div>
+    <button class="btn-start" onclick="generateTasks()" id="btn-start-trigger">Inizia</button>
+    <div class="stats-box">
+        <div class="stat-line"><span id="lbl-time">Tempo:</span> <span id="timer">00:00</span></div>
+        <div class="stat-line"><span id="lbl-error">Errori:</span> <span id="error-count">0</span></div>
+    </div>
+</div>
+
+<div class="main-content">
+    <table class="tafel">
+        <tr id="head-row"></tr>
+        <tr id="body-row">
+            <td id="cell-0"></td><td id="cell-1"></td><td id="cell-2"></td><td id="cell-3"></td>
+            <td class="komma-cell">,</td>
+            <td id="cell-5"></td><td id="cell-6"></td><td id="cell-7"></td>
+        </tr>
+    </table>
+    <div class="exercise-container" id="tasks-list"></div>
+</div>
+
+<div class="sidebar-right">
+    <div id="print-header">
+        <h1 style="margin:0">Stellenwert-Profi Report</h1>
+        <p style="font-size:1.2rem; margin:10px 0"><b>Studente:</b> <span id="pdf-student-name"></span></p>
+    </div>
+    <h3 id="txt-history">Storico Risultati</h3>
+    <button class="btn-pdf" onclick="prepareAndPrint()" id="btn-pdf-txt">Esporta PDF</button>
+    <button class="btn-clear" onclick="clearHistory()" id="btn-clear-txt">Cancella</button>
+    <div style="overflow-y:auto; flex:1; margin-top:10px">
+        <table class="history-table">
+            <thead><tr><th id="th-date">Data</th><th id="th-info">Dettagli</th><th id="th-time">Tempo</th><th id="th-err">Err</th></tr></thead>
+            <tbody id="history-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const i18n = {
+        de: { settings: "Einstellungen", btnStart: "Start", history: "Ergebnisse", clear: "Löschen", pdf: "PDF Export", name: "Name Schüler", time: "Zeit:", error: "Fehler:", thTime: "Zeit", thErr: "F.", thDate: "Datum", thInfo: "Details", heads: ["T", "H", "Z", "E", ",", "z", "h", "t"], full: ["T", "H", "Z", "E", "", "z", "h", "t"], type1: "Ohne Komma", type2: "Mit Komma", distTxt: "Max. Distanz zw. Werten", countTxt: "Aufgabenanzahl", placeholder: "Name...", lblDiff: "Modus" },
+        it: { settings: "Impostazioni", btnStart: "Inizia", history: "Storico Risultati", clear: "Cancella", pdf: "Esporta PDF", name: "Nome Alunno", time: "Tempo:", error: "Errori:", thTime: "Tempo", thErr: "Err", thDate: "Data", thInfo: "Dettagli", heads: ["k", "h", "da", "u", ",", "d", "c", "m"], full: ["k", "h", "da", "u", "", "d", "c", "m"], type1: "Senza virgola", type2: "Con virgola", distTxt: "Distanza max tra i valori", countTxt: "Numero compiti", placeholder: "Nome...", lblDiff: "Tipo Modus" }
+    };
+
+    let currentTasks = [], currentOptions = {}, errorCounter = 0, timerInterval, startTime;
+    const factors = [1000, 100, 10, 1, 0, 0.1, 0.01, 0.001];
+
+    function saveSettings() {
+        const settings = {
+            name: document.getElementById('student-name').value,
+            lang: document.getElementById('lang-select').value,
+            count: document.getElementById('task-count').value,
+            dist: document.getElementById('dist-select').value,
+            diff: document.getElementById('diff-select').value
+        };
+        localStorage.setItem('stellenwert_settings', JSON.stringify(settings));
+    }
+
+    function loadSettings() {
+        const saved = localStorage.getItem('stellenwert_settings');
+        if (saved) {
+            const s = JSON.parse(saved);
+            document.getElementById('student-name').value = s.name || "";
+            document.getElementById('lang-select').value = s.lang || "it";
+            document.getElementById('task-count').value = s.count || "5";
+            document.getElementById('dist-select').value = s.dist || "6";
+            document.getElementById('diff-select').value = s.diff || "1";
+        } else {
+            document.getElementById('task-count').value = "5";
+            document.getElementById('dist-select').value = "6";
+        }
+    }
+
+    function initApp(doLoad = true) {
+        if(doLoad) loadSettings();
+        const lang = document.getElementById('lang-select').value;
+        const d = i18n[lang];
+        document.getElementById('txt-settings').innerText = d.settings;
+        document.getElementById('btn-start-trigger').innerText = d.btnStart;
+        document.getElementById('txt-history').innerText = d.history;
+        document.getElementById('btn-pdf-txt').innerText = d.pdf;
+        document.getElementById('btn-clear-txt').innerText = d.clear;
+        document.getElementById('lbl-name').innerText = d.name;
+        document.getElementById('lbl-count').innerText = d.countTxt;
+        document.getElementById('lbl-dist').innerText = d.distTxt;
+        document.getElementById('lbl-diff').innerText = d.lblDiff;
+        document.getElementById('opt-diff1').innerText = d.type1;
+        document.getElementById('opt-diff2').innerText = d.type2;
+        document.getElementById('student-name').placeholder = d.placeholder;
+        document.getElementById('lbl-time').innerText = d.time;
+        document.getElementById('lbl-error').innerText = d.error;
+        document.getElementById('th-date').innerText = d.thDate;
+        document.getElementById('th-info').innerText = d.thInfo;
+        document.getElementById('th-time').innerText = d.thTime;
+        document.getElementById('th-err').innerText = d.thErr;
+        
+        let hRow = "";
+        d.heads.forEach((h, i) => hRow += `<th title="${d.full[i]}">${h}</th>`);
+        document.getElementById('head-row').innerHTML = hRow;
+        loadHistory();
+    }
+
+    function cleanFloat(num) {
+        return parseFloat(num.toFixed(4)).toString().replace('.', ',');
+    }
+
+    function formatThousands(val) {
+        let parts = val.replace(/\./g, '').split(',');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return parts.join(',');
+    }
+
+    function handleInput(el) {
+        let cleanVal = el.value.replace(/[^0-9,.]/g, '').replace(/\./g, '');
+        el.value = formatThousands(cleanVal);
+        updateTafelView(el.value);
+    }
+
+    function prepareAndPrint() { 
+        const name = document.getElementById('student-name').value || "Studente";
+        document.getElementById('pdf-student-name').innerText = name; 
+        window.print(); 
+    }
+
+    function calculateStepDist(s, t) {
+        let posS = s > 4 ? s - 1 : s;
+        let posT = t > 4 ? t - 1 : t;
+        return posT - posS;
+    }
+
+    function generateTasks() {
+        const lang = document.getElementById('lang-select').value;
+        const modeVal = document.getElementById('diff-select').value;
+        const distVal = parseInt(document.getElementById('dist-select').value);
+        const countVal = parseInt(document.getElementById('task-count').value) || 5;
+        
+        currentOptions = { lang: lang.toUpperCase(), typeLabel: i18n[lang]["type" + modeVal], dist: distVal, count: countVal };
+        const list = document.getElementById('tasks-list');
+        list.innerHTML = ""; currentTasks = []; errorCounter = 0;
+        document.getElementById('error-count').innerText = "0";
+        clearInterval(timerInterval); startTime = Date.now();
+        timerInterval = setInterval(() => { document.getElementById('timer').innerText = formatTime(Math.floor((Date.now() - startTime) / 1000)); }, 1000);
+        
+        const availableIndices = [0, 1, 2, 3, 5, 6, 7];
+        for(let i=0; i<countVal; i++) {
+            let idxSrc = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+            const validTargets = availableIndices.filter(u => u !== idxSrc && Math.abs(calculateStepDist(idxSrc, u)) <= distVal);
+            let idxTarget = validTargets[Math.floor(Math.random() * validTargets.length)];
+            
+            let val = (modeVal === "1") ? 
+                ((calculateStepDist(idxSrc, idxTarget) > 0) ? Math.floor(Math.random() * 95) + 5 : (Math.floor(Math.random() * 9) + 1) * Math.pow(10, Math.abs(calculateStepDist(idxSrc, idxTarget)))) : 
+                (Math.random() * 99 + 1).toFixed(Math.random() > 0.5 ? 1 : 2);
+            
+            let correctValue = (parseFloat(val) * factors[idxSrc]) / factors[idxTarget];
+            currentTasks.push({ correct: correctValue, solved: false, streak: 0, errLogged: false });
+            
+            list.innerHTML += `<div class="task-row ${i > 0 ? 'locked' : ''}" id="row-${i}">
+                <div class="task-content">
+                    <span>${i+1}. <b>${formatThousands(val.toString().replace('.', ','))} ${i18n[lang].heads[idxSrc]}</b> =</span>
+                    <input type="text" class="answer-input" id="inp-${i}" ${i > 0 ? 'disabled' : ''} oninput="handleInput(this)" onblur="checkAndShow(${i})" onkeyup="if(event.key==='Enter') checkAndShow(${i})">
+                    <span><b>${i18n[lang].heads[idxTarget]}</b></span>
+                    <div class="feedback-icon" id="feed-${i}"></div>
+                </div>
+            </div>`;
+        }
+        setTimeout(() => { if(document.getElementById('inp-0')) document.getElementById('inp-0').focus(); }, 100);
+    }
+
+    function updateTafelView(userInp) {
+        let val = parseFloat(userInp.replace(/\./g, '').replace(',', '.'));
+        for(let i=0; i<8; i++) if(i!==4) document.getElementById('cell-'+i).innerText = '';
+        if(isNaN(val)) return;
+        let parts = val.toString().split('.');
+        let g = parts[0].padStart(4, ' ');
+        let n = parts[1] || '';
+        for(let i=0; i<4; i++) document.getElementById('cell-'+i).innerText = (g[i]===' ' && i<3) ? '' : g[i];
+        for(let i=0; i<3; i++) document.getElementById('cell-'+(i+5)).innerText = n[i] || '0';
+    }
+
+    function checkAndShow(i) {
+        const inp = document.getElementById('inp-'+i);
+        const task = currentTasks[i];
+        if (!inp || inp.value.trim() === "" || task.solved) return;
+        const userNum = parseFloat(inp.value.replace(/\./g, '').replace(',', '.'));
+        const isCorrect = Math.abs(userNum - task.correct) < 0.0001;
+        const icon = document.getElementById('feed-'+i);
+        
+        if (isCorrect) {
+            icon.innerHTML = "✅"; task.solved = true; unlockNext(i); checkFinish();
+        } else { 
+            task.streak++;
+            if (!task.errLogged) { errorCounter++; document.getElementById('error-count').innerText = errorCounter; task.errLogged = true; }
+            icon.innerHTML = "❌" + (task.streak >= 2 ? ` <span class="correct-hint"> → ${formatThousands(cleanFloat(task.correct))}</span>` : "");
+        }
+    }
+
+    function unlockNext(i) {
+        let next = i + 1;
+        if (next < currentTasks.length) {
+            document.getElementById('row-' + next).classList.remove('locked');
+            document.getElementById('inp-' + next).disabled = false;
+            document.getElementById('inp-' + next).focus();
+        }
+    }
+
+    function checkFinish() {
+        if(currentTasks.every(t => t.solved)) {
+            clearInterval(timerInterval);
+            const now = new Date();
+            const record = { 
+                date: now.toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit'}), 
+                time: now.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}), 
+                lang: currentOptions.lang, 
+                type: currentOptions.typeLabel, 
+                dist: currentOptions.dist, 
+                count: currentOptions.count, 
+                duration: document.getElementById('timer').innerText, 
+                errors: errorCounter 
+            };
+            let history = JSON.parse(localStorage.getItem('stellenwert_history') || "[]");
+            history.unshift(record);
+            localStorage.setItem('stellenwert_history', JSON.stringify(history));
+            displayHistory(history);
+        }
+    }
+
+    function loadHistory() { displayHistory(JSON.parse(localStorage.getItem('stellenwert_history') || "[]")); }
+    function displayHistory(history) {
+        document.getElementById('history-body').innerHTML = history.map(item => `
+            <tr>
+                <td>${item.date}<br><small>${item.time}</small></td>
+                <td><span class="lang-tag">${item.lang}</span> <b>${item.type}</b><br><span class="badge">D: ${item.dist}</span> <span class="badge">E: ${item.count}</span></td>
+                <td>${item.duration}</td>
+                <td style="color:${item.errors > 0 ? 'red' : 'green'}"><b>${item.errors}</b></td>
+            </tr>`).join('');
+    }
+
+    function clearHistory() { if(confirm("Cancella tutto?")) { localStorage.removeItem('stellenwert_history'); loadHistory(); } }
+    function formatTime(sec) { return Math.floor(sec / 60).toString().padStart(2, '0') + ":" + (sec % 60).toString().padStart(2, '0'); }
+    window.onload = function() { initApp(true); };
+</script>
+</body>
+</html>

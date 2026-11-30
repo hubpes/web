@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Tabelline 🚀</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #FFD93D;
+      --orange: #FF6B35;
+      --pink: #FF6B9D;
+      --purple: #7B2FBE;
+      --blue: #4CC9F0;
+      --green: #06D6A0;
+      --red: #EF233C;
+      --dark: #1A1A2E;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--white);
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 15px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .lang-bar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 15px;
+      max-width: 720px;
+    }
+    .lang-btn {
+      font-size: 26px;
+      cursor: pointer;
+      filter: grayscale(1) brightness(0.6);
+      transition: all 0.3s;
+      background: none;
+      border: none;
+      border-radius: 50%;
+      padding: 4px;
+    }
+    .lang-btn.active {
+      filter: grayscale(0) brightness(1);
+      transform: scale(1.3);
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255,255,255,0.12);
+      padding: 28px 24px;
+      border-radius: 28px;
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .hero-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(22px, 5vw, 38px);
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--blue);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+    }
+
+    .mascot {
+      font-size: 64px;
+      display: block;
+      margin: 0 auto 12px;
+      animation: bounce 2s ease-in-out infinite;
+      line-height: 1;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* TABELLA SELECTOR */
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 18px auto;
+      max-width: 420px;
+    }
+    .table-btn {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      background: rgba(255,255,255,0.08);
+      font-family: 'Fredoka One', cursive;
+      font-size: 22px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .table-btn:hover {
+      background: rgba(255,255,255,0.15);
+      transform: scale(1.06);
+    }
+    .table-btn.selected {
+      background: linear-gradient(135deg, rgba(255,217,61,0.25), rgba(255,107,53,0.2));
+      border-color: var(--yellow);
+      color: var(--yellow);
+      transform: scale(1.05);
+      box-shadow: 0 0 18px rgba(255,217,61,0.35);
+    }
+
+    .tables-quick-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 8px 0 4px;
+    }
+
+    .setup-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    .input-group { display: flex; flex-direction: column; gap: 4px; }
+    .input-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue);
+    }
+    .input-setup {
+      padding: 10px 14px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      outline: none;
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      transition: border-color 0.2s;
+    }
+    .input-setup::placeholder { color: rgba(255,255,255,0.4); }
+    .input-setup:focus { border-color: var(--yellow); }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* MODE SELECTOR */
+    .mode-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .mode-pill {
+      padding: 9px 18px;
+      border-radius: 50px;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.65);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Nunito', sans-serif;
+    }
+    .mode-pill:hover { background: rgba(255,255,255,0.12); }
+    .mode-pill.active {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 4px 14px rgba(123,47,190,0.4);
+    }
+
+    /* BUTTONS */
+    .btn-start {
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      color: #1a1a2e;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: 'Fredoka One', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,107,53,0.5);
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 1px;
+    }
+    .btn-start:hover { transform: scale(1.05); box-shadow: 0 8px 28px rgba(255,107,53,0.7); }
+    .btn-start:active { transform: scale(0.97); }
+    .btn-start:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white;
+      padding: 9px 20px;
+      border-radius: 50px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(123,47,190,0.4);
+      transition: transform 0.15s;
+    }
+    .btn-secondary:hover { transform: scale(1.05); }
+
+    .btn-exit {
+      background: linear-gradient(135deg, var(--green), #028a6a);
+      color: #1a1a2e;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: 'Fredoka One', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(6,214,160,0.4);
+      transition: transform 0.15s;
+    }
+    .btn-exit:hover { transform: scale(1.05); }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, var(--red), #c9184a);
+      color: white;
+      padding: 11px 24px;
+      border-radius: 50px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 4px 14px rgba(239,35,60,0.4);
+      transition: transform 0.15s;
+    }
+    .btn-pdf:hover { transform: scale(1.05); }
+
+    .btn-stop {
+      background: rgba(239,35,60,0.12);
+      color: #ff8a8a;
+      border: 2px solid rgba(239,35,60,0.35);
+      padding: 9px 26px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      margin-top: 14px;
+    }
+    .btn-stop:hover { background: rgba(239,35,60,0.28); border-color: rgba(239,35,60,0.65); }
+
+    /* HISTORY */
+    .history-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 22px;
+      background: rgba(255,255,255,0.04);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .hist-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .hist-table th {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      color: white;
+      padding: 10px 8px;
+      font-weight: 800;
+    }
+    .hist-table th:first-child { border-radius: 10px 0 0 10px; }
+    .hist-table th:last-child { border-radius: 0 10px 10px 0; }
+    .hist-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+    }
+    .hist-table tr:last-child td { border-bottom: none; }
+
+    /* PLAYING */
+    .play-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+      gap: 20px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      border-radius: 50px;
+      transition: width 0.5s ease;
+    }
+
+    .play-card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(12px);
+      border: 3px solid rgba(255,255,255,0.15);
+      border-radius: 32px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    .timer-badge {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      color: rgba(255,255,255,0.28);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .question-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 24px 0 30px;
+      flex-wrap: nowrap;
+    }
+
+    .text-part {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(22px, 4.5vw, 42px);
+      color: white;
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      flex-shrink: 1;
+    }
+
+    .input-field {
+      width: 160px;
+      height: 68px;
+      border: 4px solid var(--yellow);
+      border-radius: 20px;
+      font-size: 32px;
+      font-family: 'Fredoka One', cursive;
+      text-align: center;
+      font-weight: 900;
+      outline: none;
+      background: rgba(255,217,61,0.12);
+      color: var(--yellow);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(255,217,61,0.2);
+    }
+    .input-field:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 30px rgba(255,107,53,0.4);
+    }
+    .input-field::placeholder { color: rgba(255,217,61,0.45); font-size: 28px; }
+
+    .hint-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .btn-next {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      border: 4px solid var(--green);
+      background: rgba(6,214,160,0.15);
+      color: var(--green);
+      font-size: 28px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 0 18px rgba(6,214,160,0.2);
+      flex-shrink: 0;
+    }
+    .btn-next:hover {
+      background: rgba(6,214,160,0.3);
+      transform: scale(1.07);
+      box-shadow: 0 0 28px rgba(6,214,160,0.45);
+    }
+    .btn-next:active { transform: scale(0.96); }
+
+    /* FLOATING BG */
+    .floating-stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      animation: float linear infinite;
+      opacity: 0.6;
+      font-family: 'Fredoka One', cursive;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.5; }
+      90% { opacity: 0.5; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    /* END */
+    .end-header {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(28px, 6vw, 48px);
+      background: linear-gradient(90deg, var(--yellow), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .score-pills {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 10px 0 18px;
+    }
+    .pill { padding: 8px 18px; border-radius: 50px; font-weight: 800; font-size: 15px; }
+    .pill-green { background: rgba(6,214,160,0.2); color: var(--green); border: 2px solid var(--green); }
+    .pill-red { background: rgba(239,35,60,0.2); color: #ff6b6b; border: 2px solid #ff6b6b; }
+    .pill-blue { background: rgba(76,201,240,0.2); color: var(--blue); border: 2px solid var(--blue); }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 18px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .summary-table td {
+      width: 50%;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      vertical-align: middle;
+      text-align: left;
+    }
+    .correct-ans { color: var(--green); font-weight: 900; margin: 0 6px; }
+    .user-ans-red { color: var(--red); font-weight: 900; text-decoration: line-through; margin-right: 6px; }
+    .input-corr {
+      width: 100px;
+      padding: 6px 10px;
+      border: 2px solid var(--red);
+      border-radius: 12px;
+      font-size: 18px;
+      text-align: center;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      background: rgba(239,35,60,0.1);
+      color: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-corr.ok { border-color: var(--green); background: rgba(6,214,160,0.15); color: var(--green); }
+    .input-corr.hint { border-color: var(--yellow); background: rgba(255,217,61,0.1); color: var(--yellow); }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-box {
+      background: linear-gradient(145deg, #1a1a2e, #16213e);
+      border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      padding: 30px 28px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 16px;
+      background: rgba(255,255,255,0.1); border: none;
+      color: white; font-size: 20px; width: 34px; height: 34px;
+      border-radius: 50%; cursor: pointer; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.22); }
+    .modal-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 22px;
+      background: linear-gradient(90deg, var(--yellow), var(--orange));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 18px; padding-right: 36px;
+    }
+    .modal-body { font-size: 14px; line-height: 1.75; color: rgba(255,255,255,0.88); font-weight: 600; }
+    .modal-body p { margin-bottom: 12px; }
+    .modal-body strong { color: var(--yellow); }
+
+    .info-btns { display: flex; gap: 10px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+    .btn-info-kids {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white; border: none; padding: 9px 20px;
+      border-radius: 50px; font-size: 14px; font-weight: 800;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .btn-info-kids:hover { transform: scale(1.05); }
+    .btn-info-adults {
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.8); border: 2px solid rgba(255,255,255,0.2);
+      padding: 9px 20px; border-radius: 50px;
+      font-size: 14px; font-weight: 800;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .btn-info-adults:hover { background: rgba(255,255,255,0.15); transform: scale(1.05); }
+
+    .version-tag {
+      position: fixed; bottom: 10px; right: 15px;
+      font-size: 11px; color: rgba(255,255,255,0.25);
+      font-weight: 700; z-index: 999;
+    }
+
+    /* TABLE DISPLAY BADGE in play */
+    .table-playing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,217,61,0.15);
+      border: 2px solid rgba(255,217,61,0.3);
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 15px;
+      color: var(--yellow);
+      margin-bottom: 10px;
+    }
+
+    /* PREVIEW TABLE per PDF */
+    .preview-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; text-align: left; }
+    .preview-table td {
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 12px;
+      color: rgba(255,255,255,0.85);
+      font-weight: 700;
+    }
+    .idx-col { width: 36px; background: rgba(255,255,255,0.05); font-weight: 800; text-align: center; color: var(--blue); font-size: 12px; }
+    .section-title { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--yellow); margin-bottom: 4px; }
+
+    .no-tables-warning {
+      color: var(--pink);
+      font-weight: 800;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="floating-stars" id="stars"></div>
+<div id="root"></div>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  const bgItems = ['2×3','4×5','6×7','8×9','3×3','7×8','5×6','4×4','9×9','6×6','×','=','÷','12','24','36','48','56','63','72','81','100','×2',':4','×5','×8','×9'];
+  const colors = ['rgba(255,217,61,0.18)','rgba(76,201,240,0.15)','rgba(255,107,157,0.15)','rgba(6,214,160,0.13)','rgba(255,107,53,0.15)'];
+  for(let i=0;i<28;i++){
+    const s=document.createElement('span');
+    s.className='star';
+    s.textContent=bgItems[Math.floor(Math.random()*bgItems.length)];
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDuration=(10+Math.random()*16)+'s';
+    s.style.animationDelay=(-Math.random()*20)+'s';
+    s.style.fontSize=(13+Math.random()*14)+'px';
+    s.style.color=colors[Math.floor(Math.random()*colors.length)];
+    starsEl.appendChild(s);
+  }
+</script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+const { jsPDF } = window.jspdf;
+
+const translations = {
+  it: {
+    sub: "Allenati con Maestro Hubert! 🦁",
+    nameLab: "Il mio nome", timeLab: "Minuti", opsLab: "Esercizi",
+    start: "COMINCIA! 🚀", congrats: "Esercitazione Conclusa!",
+    back: "💾 Salva ed Esci",
+    hName: "Alunno", hDate: "Data", hHour: "Ora", hTot: "Tot.", hErr: "Errori",
+    hCorr: "Corr.", hDur: "Durata", hAvg: "Media", hTabs: "Tabelline", hMode: "Modo",
+    histTitle: "I miei risultati 📊",
+    nameRequired: "Inserisci il tuo nome! 👆",
+    pressEnter: "Premi INVIO per confermare",
+    inputHint: "💡 Scrivi qui la tua risposta",
+    selectTabs: "Scegli le tabelline",
+    all: "Tutte", none: "Nessuna",
+    mode: "Modalità",
+    modeResult: "Trova il risultato", // a × b = ?
+    modeFactor: "Trova il fattore",   // a × ? = c
+    modeMixed: "Misto",
+    tablesRequired: "Seleziona almeno una tabellina! 👆",
+    noInverse: "Escludi operazioni inverse",
+    noInverseHint: "Es. per tabellina del 6: solo 6×3, non anche 3×6",
+    poolSize: "esercizi nel pool",
+    pdfGen: "📄 Genera Scheda PDF",
+    previewBtn: "Anteprima", pdfBtn: "⬇️ SCARICA PDF",
+    howPlay: "🎮 Come si gioca", forTeachers: "👨‍🏫 Info insegnanti"
+  },
+  en: {
+    sub: "Practice with Teacher Hubert! 🦁",
+    nameLab: "My name", timeLab: "Minutes", opsLab: "Exercises",
+    start: "START! 🚀", congrats: "Exercise Finished!",
+    back: "💾 Save and Exit",
+    hName: "Student", hDate: "Date", hHour: "Time", hTot: "Tot.", hErr: "Errors",
+    hCorr: "Corr.", hDur: "Duration", hAvg: "Avg", hTabs: "Tables", hMode: "Mode",
+    histTitle: "My results 📊",
+    nameRequired: "Enter your name! 👆",
+    pressEnter: "Press ENTER to confirm",
+    inputHint: "💡 Type your answer here",
+    selectTabs: "Choose multiplication tables",
+    all: "All", none: "None",
+    mode: "Mode",
+    modeResult: "Find the result",
+    modeFactor: "Find the missing factor",
+    modeMixed: "Mixed",
+    tablesRequired: "Select at least one table! 👆",
+    noInverse: "Exclude inverse operations",
+    noInverseHint: "E.g. for table of 6: only 6×3, not also 3×6",
+    poolSize: "exercises in pool",
+    pdfGen: "📄 Generate PDF Sheet",
+    previewBtn: "Preview", pdfBtn: "⬇️ DOWNLOAD PDF",
+    howPlay: "🎮 How to play", forTeachers: "👨‍🏫 For teachers"
+  },
+  de: {
+    sub: "Üben mit Lehrer Hubert! 🦁",
+    nameLab: "Mein Name", timeLab: "Minuten", opsLab: "Aufgaben",
+    start: "LOS! 🚀", congrats: "Übung beendet!",
+    back: "💾 Speichern & Beenden",
+    hName: "Schüler", hDate: "Datum", hHour: "Zeit", hTot: "Ges.", hErr: "Fehler",
+    hCorr: "Korr.", hDur: "Dauer", hAvg: "Durchschn.", hTabs: "Tabellen", hMode: "Modus",
+    histTitle: "Meine Ergebnisse 📊",
+    nameRequired: "Gib deinen Namen ein! 👆",
+    pressEnter: "ENTER drücken zum Bestätigen",
+    inputHint: "💡 Antwort hier eingeben",
+    selectTabs: "Einmaleins auswählen",
+    all: "Alle", none: "Keine",
+    mode: "Modus",
+    modeResult: "Ergebnis finden",
+    modeFactor: "Faktor finden",
+    modeMixed: "Gemischt",
+    tablesRequired: "Mindestens eine Tabelle auswählen! 👆",
+    noInverse: "Umgekehrte Aufgaben ausschließen",
+    noInverseHint: "Z.B. Tabelle 6: nur 6×3, nicht auch 3×6",
+    poolSize: "Aufgaben im Pool",
+    pdfGen: "📄 PDF erstellen",
+    previewBtn: "Vorschau", pdfBtn: "⬇️ PDF HERUNTERLADEN",
+    howPlay: "🎮 Wie spielt man", forTeachers: "👨‍🏫 Für Lehrkräfte"
+  }
+};
+
+const formatDur = (s) => {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+};
+
+const TABLE_NUMS = [1,2,3,4,5,6,7,8,9,10,11,12];
+
+function buildExercises(selectedTables, mode, count, noInverse) {
+  const buildPool = () => {
+    const pool = [];
+    const seenPairs = new Set();
+    selectedTables.forEach(t => {
+      // Con noInverse: f deve essere anch'esso una tabellina selezionata
+      // Senza noInverse: f va da 1 a 10 (comportamento classico)
+      const factors = noInverse ? selectedTables : Array.from({length:10}, (_,i) => i+1);
+      factors.forEach(f => {
+        const result = t * f;
+        const pairKey = `${Math.min(t,f)}_${Math.max(t,f)}`;
+        if (mode === 'result' || mode === 'mixed') {
+          if (noInverse) {
+            if (!seenPairs.has(pairKey)) {
+              pool.push({ qPre: `${t} × ${f} =`, qPost: "", a: result.toString(), type: 'result', table: t });
+              seenPairs.add(pairKey);
+            }
+          } else {
+            pool.push({ qPre: `${t} × ${f} =`, qPost: "", a: result.toString(), type: 'result', table: t });
+          }
+        }
+        if (mode === 'factor' || mode === 'mixed') {
+          const factorPairKey = `f_${Math.min(t,f)}_${Math.max(t,f)}`;
+          if (noInverse) {
+            if (!seenPairs.has(factorPairKey)) {
+              pool.push({ qPre: `${t} ×`, qPost: `= ${result}`, a: f.toString(), type: 'factor', table: t });
+              seenPairs.add(factorPairKey);
+            }
+          } else {
+            pool.push({ qPre: `${t} ×`, qPost: `= ${result}`, a: f.toString(), type: 'factor', table: t });
+            pool.push({ qPre: `? ×`, qPost: `= ${result}`, a: t.toString(), type: 'factor2', table: t });
+          }
+        }
+      });
+    });
+    return pool;
+  };
+
+  const basePool = buildPool();
+  if (basePool.length === 0) return [];
+
+  if (count <= basePool.length) {
+    return basePool.sort(() => Math.random() - 0.5).slice(0, count);
+  }
+
+  const result = [];
+  while (result.length < count) {
+    const shuffled = [...basePool].sort(() => Math.random() - 0.5);
+    result.push(...shuffled);
+  }
+  return result.slice(0, count);
+}
+
+function calcPoolSize(selectedTables, mode, noInverse) {
+  let count = 0;
+  const seenPairs = new Set();
+  const factors = noInverse ? selectedTables : Array.from({length:10}, (_,i) => i+1);
+  selectedTables.forEach(t => {
+    factors.forEach(f => {
+      const pairKey = `${Math.min(t,f)}_${Math.max(t,f)}`;
+      if (mode === 'result' || mode === 'mixed') {
+        if (noInverse) {
+          if (!seenPairs.has(pairKey)) { count++; seenPairs.add(pairKey); }
+        } else {
+          count++;
+        }
+      }
+      if (mode === 'factor' || mode === 'mixed') {
+        const factorPairKey = `f_${Math.min(t,f)}_${Math.max(t,f)}`;
+        if (noInverse) {
+          if (!seenPairs.has(factorPairKey)) { count++; seenPairs.add(factorPairKey); }
+        } else {
+          count += 2;
+        }
+      }
+    });
+  });
+  return count;
+}
+
+function App() {
+  const [lang, setLang] = useState('it');
+  const t = translations[lang];
+
+  const [phase, setPhase] = useState("start");
+  const [studentName, setStudentName] = useState(() => localStorage.getItem('tabStudentName') || "");
+  const [timerMinutes, setTimerMinutes] = useState(10);
+  const [numOps, setNumOps] = useState(300);
+  const [selectedTables, setSelectedTables] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('tabSelected') || "[2,3,4,5,6,7,8,9]"); } catch { return [2,3,4,5,6,7,8,9]; }
+  });
+  const [mode, setMode] = useState('result');
+  const [noInverse, setNoInverse] = useState(() => localStorage.getItem('tabNoInverse') === null ? true : localStorage.getItem('tabNoInverse') === 'true');
+  const [history, setHistory] = useState(() => { try { return JSON.parse(localStorage.getItem('tabHist_v1') || "[]"); } catch { return []; } });
+
+  const [exercises, setExercises] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [timerActive, setTimerActive] = useState(false);
+  const [allDone, setAllDone] = useState([]);
+  const [corrections, setCorrections] = useState({});
+  const [corrAttempts, setCorrAttempts] = useState({});
+  const [sessionStart, setSessionStart] = useState(null);
+  const [playEnd, setPlayEnd] = useState(null);
+  const [nameError, setNameError] = useState(false);
+  const [tablesError, setTablesError] = useState(false);
+  const [infoModal, setInfoModal] = useState(null);
+  const [mascot, setMascot] = useState(() => localStorage.getItem('tabMascot') || '🦁');
+  const [showPicker, setShowPicker] = useState(false);
+  const [numPdf, setNumPdf] = useState(40);
+  const [pdfEx, setPdfEx] = useState([]);
+
+  const MASCOTS = ['🦁','🐯','🐻','🦊','🐼','🐨','🐸','🐧','🦄','🐲','🚀','⭐','🌈','🎯','🏆','🤖','👾','🎮','🦋','🌸'];
+  const timerRef = useRef(null);
+  const corrRefs = useRef({});
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    localStorage.setItem('tabStudentName', studentName);
+    localStorage.setItem('tabSelected', JSON.stringify(selectedTables));
+    localStorage.setItem('tabHist_v1', JSON.stringify(history));
+    localStorage.setItem('tabMascot', mascot);
+    localStorage.setItem('tabNoInverse', noInverse);
+  }, [studentName, selectedTables, history, mascot, noInverse]);
+
+  useEffect(() => {
+    if (timerActive && timeLeft > 0) {
+      timerRef.current = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+    } else if (timeLeft === 0 && timerActive) {
+      setTimerActive(false);
+      setPlayEnd(Date.now());
+      setPhase("end");
+    }
+    return () => clearInterval(timerRef.current);
+  }, [timerActive, timeLeft]);
+
+  const toggleTable = (n) => {
+    setTablesError(false);
+    setSelectedTables(prev =>
+      prev.includes(n) ? prev.filter(x => x !== n) : [...prev, n].sort((a,b)=>a-b)
+    );
+  };
+
+  const selectAll = () => setSelectedTables([...TABLE_NUMS]);
+  const selectNone = () => setSelectedTables([]);
+  const selectCommon = () => setSelectedTables([2,3,4,5,6,7,8,9]);
+
+  const startPlay = () => {
+    if (!studentName.trim()) { setNameError(true); return; }
+    if (selectedTables.length === 0) { setTablesError(true); return; }
+    setNameError(false);
+    setTablesError(false);
+    const mins = Math.max(1, parseInt(timerMinutes) || 10);
+    const ops  = Math.max(1, parseInt(numOps) || 300);
+    setTimerMinutes(mins);
+    setNumOps(ops);
+    const exs = buildExercises(selectedTables, mode, ops, noInverse);
+    if (exs.length === 0) return;
+    setExercises(exs);
+    setAllDone([]);
+    setCurrentIndex(0);
+    setAnswer("");
+    setPlayEnd(null);
+    setTimeLeft(mins * 60);
+    setSessionStart(Date.now());
+    setTimerActive(true);
+    setPhase("playing");
+  };
+
+  const stopGame = () => {
+    setTimerActive(false);
+    setPlayEnd(Date.now());
+    setPhase("end");
+  };
+
+  const nextQuestion = () => {
+    if (!answer.trim()) return;
+    const cur = exercises[currentIndex];
+    const norm = (v) => v.toString().trim().replace(/\s/g,'').toLowerCase();
+    const isCorrect = norm(answer) === norm(cur.a);
+    setAllDone(prev => [...prev, { ...cur, userAns: answer, correct: isCorrect, id: currentIndex }]);
+    if (currentIndex + 1 < exercises.length) {
+      setCurrentIndex(currentIndex + 1);
+      setAnswer("");
+    } else {
+      setTimerActive(false);
+      setPlayEnd(Date.now());
+      setPhase("end");
+    }
+  };
+
+  const corrMatch = (val, ex) => val.toString().trim().replace(/\s/g,'').toLowerCase() === ex.a.toString().trim().toLowerCase();
+
+  const focusNextError = (id) => {
+    const errorIds = allDone.filter(x => !x.correct).map(x => x.id);
+    const nextId = errorIds.find(eid => eid > id);
+    if (nextId !== undefined) setTimeout(() => corrRefs.current[nextId]?.focus(), 50);
+  };
+
+  const handleCorrection = (id, val, ex) => {
+    setCorrections(prev => ({...prev, [id]: val}));
+    if (corrMatch(val, ex)) focusNextError(id);
+  };
+
+  const handleCorrKeyDown = (e, id, ex) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const val = corrections[id] || '';
+      if (!corrMatch(val, ex)) {
+        const att = (corrAttempts[id] || 0) + 1;
+        setCorrAttempts(prev => ({...prev, [id]: att}));
+        if (att >= 3) {
+          setCorrections(prev => ({...prev, [id]: ex.a}));
+          setCorrAttempts(prev => ({...prev, [id]: 99}));
+          focusNextError(id);
+        }
+      } else {
+        focusNextError(id);
+      }
+    }
+  };
+
+  const saveAndExit = () => {
+    const duration = Math.floor(((playEnd || Date.now()) - sessionStart) / 1000);
+    const errors = allDone.filter(x => !x.correct).length;
+    const autoRevealed = allDone.filter(x => !x.correct && corrAttempts[x.id] === 99).length;
+    const newEntry = {
+      id: Date.now(),
+      date: new Date().toLocaleDateString('it-IT'),
+      hour: new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}),
+      name: studentName,
+      total: allDone.length,
+      wrong: errors,
+      autoRevealed,
+      duration,
+      avg: allDone.length > 0 ? (duration / allDone.length).toFixed(1) : 0,
+      tables: selectedTables.join(','),
+      mode
+    };
+    setHistory([newEntry, ...history].slice(0, 15));
+    setCorrections({});
+    setCorrAttempts({});
+    setPhase("start");
+  };
+
+  const generatePDF = () => {
+    const doc = new jsPDF();
+    const drawPage = (withKey) => {
+      doc.setFontSize(20);
+      doc.text(lang === 'it' ? "TABELLINE - Lehrer Hubert" : "MULTIPLICATION TABLES", 105, 18, {align:"center"});
+      doc.setFontSize(13);
+      doc.text(`${lang==='it'?'Alunno':'Student'}: ${studentName || '____________________'}   Data: ___/___/2026`, 20, 30);
+      doc.setFontSize(11);
+      doc.text(`Tabelline: ${pdfEx.map(e=>e.table).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).join(', ')}`, 20, 40);
+      let y = 54;
+      doc.setFontSize(15);
+      for (let i = 0; i < pdfEx.length; i += 2) {
+        const drawEx = (ex, idx, x) => {
+          if (!ex) return;
+          doc.setTextColor(150); doc.setFontSize(10);
+          doc.text(`${idx}.`, x, y);          doc.setTextColor(0); doc.setFontSize(15); doc.setFont("helvetica","normal");
+          let q = ex.qPre; doc.text(q, x+8, y);
+          let off = doc.getTextWidth(q) + x + 10;
+          if (withKey) {
+            doc.setTextColor(200,0,0); doc.setFont("helvetica","bold");
+            doc.text(ex.a, off, y);
+            doc.setTextColor(0); doc.setFont("helvetica","normal");
+          } else {
+            doc.text("_____", off, y);
+          }
+          if (ex.qPost) {
+            let off2 = off + (withKey ? doc.getTextWidth(ex.a)+4 : 20);
+            doc.text(ex.qPost, off2, y);
+          }
+        };
+        drawEx(pdfEx[i], i+1, 15);
+        drawEx(pdfEx[i+1], i+2, 110);
+        y += 12;
+      }
+    };
+    drawPage(false); doc.addPage(); drawPage(true);
+    doc.save("Tabelline_Hubert.pdf");
+  };
+
+  // ===== START SCREEN =====
+  const poolSize = selectedTables.length > 0 ? calcPoolSize(selectedTables, mode, noInverse) : 0;
+  const overPool = poolSize > 0 && numOps > poolSize;
+
+  if (phase === "start") return (
+    <div className="screen">
+      <div className="lang-bar">
+        <button className={`lang-btn ${lang==='it'?'active':''}`} onClick={()=>setLang('it')}>🇮🇹</button>
+        <button className={`lang-btn ${lang==='de'?'active':''}`} onClick={()=>setLang('de')}>🇩🇪</button>
+        <button className={`lang-btn ${lang==='en'?'active':''}`} onClick={()=>setLang('en')}>🇬🇧</button>
+      </div>
+
+      <div className="card">
+        {/* MASCOT */}
+        <div style={{position:'relative', display:'inline-block'}}>
+          <span className="mascot" onClick={()=>setShowPicker(!showPicker)} style={{cursor:'pointer'}}>{mascot}</span>
+          <span style={{position:'absolute', bottom:-4, right:-4, fontSize:14, background:'rgba(255,255,255,0.15)', borderRadius:'50%', width:22, height:22, display:'flex', alignItems:'center', justifyContent:'center', pointerEvents:'none'}}>✏️</span>
+        </div>
+        {showPicker && (
+          <div style={{display:'flex', flexWrap:'wrap', justifyContent:'center', gap:8, background:'rgba(0,0,0,0.35)', borderRadius:18, padding:'12px 14px', margin:'8px auto', maxWidth:300, border:'2px solid rgba(255,255,255,0.12)'}}>
+            {MASCOTS.map(e => (
+              <span key={e} onClick={()=>{setMascot(e); setShowPicker(false);}}
+                style={{fontSize:28, cursor:'pointer', padding:4, borderRadius:10, background: e===mascot?'rgba(255,217,61,0.25)':'transparent', border: e===mascot?'2px solid #FFD93D':'2px solid transparent', transition:'all 0.15s'}}>{e}</span>
+            ))}
+          </div>
+        )}
+
+        <h1 className="hero-title">Le Tabelline</h1>
+        <p className="hero-sub">{t.sub}</p>
+
+        <div className="info-btns">
+          <button className="btn-info-kids" onClick={()=>setInfoModal('kids')}>{t.howPlay}</button>
+          <button className="btn-info-adults" onClick={()=>setInfoModal('adults')}>{t.forTeachers}</button>
+        </div>
+
+        {/* NAME + TIMER + OPS */}
+        <div className="setup-row">
+          <div className="input-group">
+            <span className="input-label">💡 {t.nameLab}</span>
+            <input
+              className="input-setup"
+              style={{border: nameError ? '2px solid #FF6B9D' : '', minWidth:150}}
+              value={studentName}
+              placeholder="✏️ Il tuo nome..."
+              onChange={e => { setStudentName(e.target.value); setNameError(false); }}
+            />
+            {nameError && <span style={{color:'#FF6B9D', fontSize:12, fontWeight:700}}>{t.nameRequired}</span>}
+          </div>
+          <div className="input-group">
+            <span className="input-label">💡 {t.timeLab}</span>
+            <input type="number" className="input-setup" style={{width:70}}
+              value={timerMinutes}
+              onChange={e => setTimerMinutes(e.target.value)}
+              onBlur={e => setTimerMinutes(v => Math.max(1, parseInt(v) || 10))}
+            />
+          </div>
+          <div className="input-group">
+            <span className="input-label">💡 {t.opsLab}</span>
+            <input type="number" className="input-setup" style={{width:70}}
+              value={numOps}
+              onChange={e => setNumOps(e.target.value)}
+              onBlur={e => setNumOps(v => Math.max(1, parseInt(v) || 300))}
+            />
+          </div>
+        </div>
+
+        {/* TABLE SELECTOR */}
+        <div style={{margin:'4px 0 8px'}}>
+          <p style={{fontFamily:"'Fredoka One', cursive", fontSize:17, color:'var(--yellow)', marginBottom:12}}>{t.selectTabs}</p>
+          <div className="tables-quick-btns">
+            <button className="btn-secondary" style={{fontSize:13, padding:'7px 16px'}} onClick={selectAll}>{t.all}</button>
+            <button className="btn-secondary" style={{fontSize:13, padding:'7px 16px', background:'rgba(255,255,255,0.1)', color:'rgba(255,255,255,0.7)', boxShadow:'none'}} onClick={selectNone}>{t.none}</button>
+            <button className="btn-secondary" style={{fontSize:13, padding:'7px 16px'}} onClick={selectCommon}>2→9</button>
+          </div>
+          <div className="tables-grid">
+            {TABLE_NUMS.map(n => (
+              <button key={n} className={`table-btn ${selectedTables.includes(n)?'selected':''}`} onClick={()=>toggleTable(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+          {tablesError && <p className="no-tables-warning">{t.tablesRequired}</p>}
+
+          {/* POOL SIZE BADGE */}
+          {selectedTables.length > 0 && (
+            <div style={{
+              display:'inline-flex', alignItems:'center', gap:8,
+              background: overPool ? 'rgba(76,201,240,0.1)' : 'rgba(6,214,160,0.1)',
+              border: `2px solid ${overPool ? 'rgba(76,201,240,0.4)' : 'rgba(6,214,160,0.35)'}`,
+              borderRadius:14, padding:'8px 16px', marginTop:12,
+              fontSize:13, fontWeight:800, color: overPool ? 'var(--blue)' : 'var(--green)',
+              transition:'all 0.3s'
+            }}>
+              <span style={{fontSize:16}}>{overPool ? '🔁' : '📦'}</span>
+              <span>
+                <span style={{fontFamily:"'Fredoka One', cursive", fontSize:16}}>{poolSize}</span>
+                {' '}{t.poolSize}
+                {overPool && (
+                  <span style={{color:'rgba(255,255,255,0.5)', fontWeight:600, marginLeft:6}}>
+                    {lang==='it' ? `· il pool verrà riciclato per raggiungere ${numOps}` :
+                     lang==='de' ? `· Pool wird wiederholt bis ${numOps}` :
+                     `· pool will cycle to reach ${numOps}`}
+                  </span>
+                )}
+              </span>
+            </div>
+          )}
+
+        </div>
+
+        {/* MODE */}
+        <div style={{marginBottom:14}}>
+          <p style={{fontFamily:"'Fredoka One', cursive", fontSize:17, color:'var(--blue)', marginBottom:10}}>{t.mode}</p>
+          <div className="mode-row">
+            <button className={`mode-pill ${mode==='result'?'active':''}`} onClick={()=>setMode('result')}>✖️ {t.modeResult}</button>
+            <button className={`mode-pill ${mode==='factor'?'active':''}`} onClick={()=>setMode('factor')}>🔍 {t.modeFactor}</button>
+            <button className={`mode-pill ${mode==='mixed'?'active':''}`} onClick={()=>setMode('mixed')}>🔀 {t.modeMixed}</button>
+          </div>
+        </div>
+
+        {/* NO INVERSE TOGGLE */}
+        <div style={{marginBottom:22}}>
+          <label onClick={()=>setNoInverse(v=>!v)} style={{
+            display:'inline-flex', alignItems:'center', gap:12, cursor:'pointer',
+            background: noInverse ? 'rgba(255,107,53,0.15)' : 'rgba(255,255,255,0.05)',
+            border: `2px solid ${noInverse ? 'rgba(255,107,53,0.5)' : 'rgba(255,255,255,0.12)'}`,
+            borderRadius:16, padding:'11px 18px', transition:'all 0.25s', userSelect:'none',
+            maxWidth:420, width:'100%', boxSizing:'border-box'
+          }}>
+            {/* toggle switch */}
+            <div style={{
+              width:42, height:24, borderRadius:50, flexShrink:0,
+              background: noInverse ? 'var(--orange)' : 'rgba(255,255,255,0.18)',
+              position:'relative', transition:'background 0.25s'
+            }}>
+              <div style={{
+                position:'absolute', top:3, left: noInverse ? 21 : 3,
+                width:18, height:18, borderRadius:'50%', background:'white',
+                transition:'left 0.25s', boxShadow:'0 1px 4px rgba(0,0,0,0.3)'
+              }}></div>
+            </div>
+            <div style={{textAlign:'left'}}>
+              <div style={{fontSize:14, fontWeight:800, color: noInverse ? 'var(--orange)' : 'rgba(255,255,255,0.75)'}}>{t.noInverse}</div>
+              <div style={{fontSize:11, color:'rgba(255,255,255,0.4)', fontWeight:600, marginTop:2}}>{t.noInverseHint}</div>
+            </div>
+          </label>
+        </div>
+
+        <button className="btn-start" onClick={startPlay}>{t.start}</button>
+      </div>
+
+      {/* HISTORY */}
+      {history.length > 0 && (
+        <div className="card">
+          <h3 style={{color:'#FFD93D', fontFamily:"'Fredoka One', cursive", fontSize:20, marginBottom:14}}>{t.histTitle}</h3>
+          <div className="history-container">
+            <table className="hist-table">
+              <thead>
+                <tr>
+                  <th>{t.hName}</th><th>{t.hDate}</th><th>{t.hHour}</th>
+                  <th>{t.hTabs}</th><th>{t.hMode}</th><th>{t.hTot}</th>
+                  <th>{t.hErr}</th><th>{t.hDur}</th><th>{t.hAvg}</th><th>🗑️</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map(h => (
+                  <tr key={h.id}>
+                    <td style={{fontWeight:800, color:'var(--blue)'}}>{h.name||'—'}</td>
+                    <td>{h.date}</td>
+                    <td>{h.hour}</td>
+                    <td style={{fontSize:12, color:'var(--yellow)'}}>{h.tables||'—'}</td>
+                    <td style={{fontSize:11}}>{h.mode==='result'?'✖️':h.mode==='factor'?'🔍':'🔀'}</td>
+                    <td>{h.total}</td>
+                    <td style={{color: h.wrong>0?'#ff6b6b':'#06D6A0'}}>{h.wrong}</td>
+                    <td>{formatDur(h.duration)}</td>
+                    <td>{h.avg}s</td>
+                    <td>
+                      <button onClick={()=>setHistory(history.filter(x=>x.id!==h.id))}
+                        style={{background:'none',border:'none',cursor:'pointer',fontSize:16}}>🗑️</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* PDF */}
+      <div className="card">
+        <h3 className="section-title">{t.pdfGen}</h3>
+        <div className="setup-row" style={{marginTop:12}}>
+          <div className="input-group">
+            <span className="input-label">N° esercizi</span>
+            <input type="number" className="input-setup" style={{width:80}} value={numPdf} onChange={e=>setNumPdf(Math.max(5,parseInt(e.target.value)||40))} />
+          </div>
+          <button className="btn-secondary" onClick={()=>{
+            if(selectedTables.length===0){setTablesError(true);return;}
+            setPdfEx(buildExercises(selectedTables, mode, numPdf, noInverse));
+          }}>{t.previewBtn}</button>
+        </div>
+        {pdfEx.length > 0 && (
+          <div style={{marginTop:12}}>
+            <table className="preview-table">
+              <tbody>
+                {Array.from({length:Math.ceil(pdfEx.length/2)}).map((_,i)=>(
+                  <tr key={i}>
+                    <td className="idx-col">{i*2+1}</td>
+                    <td>{pdfEx[i*2].qPre} ___ {pdfEx[i*2].qPost}</td>
+                    {pdfEx[i*2+1] && <>
+                      <td className="idx-col">{i*2+2}</td>
+                      <td>{pdfEx[i*2+1].qPre} ___ {pdfEx[i*2+1].qPost}</td>
+                    </>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button className="btn-pdf" onClick={generatePDF}>{t.pdfBtn}</button>
+          </div>
+        )}
+      </div>
+
+      {/* INFO MODAL */}
+      {infoModal && (
+        <div className="modal-overlay" onClick={()=>setInfoModal(null)}>
+          <div className="modal-box" onClick={e=>e.stopPropagation()}>
+            <button className="modal-close" onClick={()=>setInfoModal(null)}>✕</button>
+            {infoModal === 'kids' && (<>
+              <div className="modal-title">{t.howPlay}</div>
+              <div className="modal-body">
+                <p>Ciao campione! {mascot} Pronto ad allenarti con le tabelline?</p>
+                <p>Scrivi il tuo nome, scegli <strong>le tabelline</strong> che vuoi esercitare (clicca sui numeri!), poi scegli la modalità e premi <strong>{t.start}</strong></p>
+                <p>Apparirà un'operazione: scrivi il risultato (o il numero mancante) e premi <strong>INVIO</strong> per andare avanti.</p>
+                <p>Se sbagli, hai <strong>tre tentativi</strong> per correggere. Poi l'app ti rivela la risposta 💡</p>
+                <p>Riesci a battere il tuo record? 🏆</p>
+              </div>
+            </>)}
+            {infoModal === 'adults' && (<>
+              <div className="modal-title">{t.forTeachers}</div>
+              <div className="modal-body">
+                <p><strong>Le Tabelline</strong> è un'app web gratuita per la scuola primaria, progettata da Maestro Hubert per l'automatizzazione delle tabelline.</p>
+                <p>L'alunno può selezionare individualmente quali tabelline esercitare (dall'1 al 12) e scegliere tra tre modalità: <strong>trova il risultato</strong> (2 × 3 = ?), <strong>trova il fattore mancante</strong> (2 × ? = 6) e <strong>modalità mista</strong>.</p>
+                <p>Ogni sessione è configurabile per durata e numero di esercizi. Lo <strong>storico</strong> registra automaticamente tutte le sessioni. È disponibile la <strong>generazione di schede PDF</strong> con chiave delle risposte.</p>
+                <p>L'app funziona su qualsiasi dispositivo senza installazione e salva i dati localmente.</p>
+              </div>
+            </>)}
+          </div>
+        </div>
+      )}
+
+      <div className="version-tag">v 1.0.0</div>
+    </div>
+  );
+
+  // ===== PLAYING SCREEN =====
+  if (phase === "playing") {
+    const cur = exercises[currentIndex];
+    const progress = (currentIndex / exercises.length) * 100;
+    return (
+      <div className="play-screen">
+        <div style={{width:'100%', maxWidth:560}}>
+          <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8}}>
+            <span style={{fontSize:13, fontWeight:800, color:'rgba(255,255,255,0.5)'}}>
+              🎯 {currentIndex+1} / {exercises.length}
+            </span>
+            <span style={{fontSize:13, fontWeight:800, color:'rgba(255,255,255,0.5)'}}>
+              {studentName} 👤
+            </span>
+          </div>
+          <div className="progress-bar-wrap">
+            <div className="progress-bar-fill" style={{width: progress+'%'}}></div>
+          </div>
+        </div>
+
+        <div className="play-card">
+          <div className="timer-badge">
+            {Math.floor(timeLeft/60)}:{(timeLeft%60).toString().padStart(2,'0')}
+          </div>
+
+          <div style={{textAlign:'center', marginBottom:4}}>
+            <span className="table-playing-badge">×{cur.table}</span>
+          </div>
+
+          <div className="question-row">
+            <span className="text-part">{cur.qPre}</span>
+            <input
+              ref={inputRef}
+              className="input-field"
+              value={answer}
+              autoFocus
+              placeholder="💡"
+              onChange={e=>setAnswer(e.target.value)}
+              onKeyDown={e=>e.key==='Enter' && nextQuestion()}
+              type="number"
+              inputMode="numeric"
+            />
+            {cur.qPost && <span className="text-part">{cur.qPost}</span>}
+            <button className="btn-next" onClick={()=>{nextQuestion(); setTimeout(()=>inputRef.current?.focus(),0);}} aria-label="Avanti">➜</button>
+          </div>
+          <p className="hint-text">{t.inputHint} &nbsp;·&nbsp; ⏎ {t.pressEnter}</p>
+        </div>
+
+        {/* DOTS */}
+        <div style={{display:'flex', gap:8, flexWrap:'wrap', justifyContent:'center', maxWidth:560}}>
+          {exercises.map((_, i) => (
+            <div key={i} style={{
+              width:11, height:11, borderRadius:'50%',
+              background: i < currentIndex
+                ? (allDone[i]?.correct ? '#06D6A0' : '#EF233C')
+                : i === currentIndex ? '#FFD93D' : 'rgba(255,255,255,0.15)',
+              transition:'background 0.3s'
+            }}></div>
+          ))}
+        </div>
+
+        <button className="btn-stop" onClick={stopGame}>
+          {lang==='it'?'⏹ Interrompi':lang==='de'?'⏹ Abbrechen':'⏹ Stop'}
+        </button>
+      </div>
+    );
+  }
+
+  // ===== END SCREEN =====
+  if (phase === "end") {
+    const rows = [];
+    for (let i = 0; i < allDone.length; i+=2) rows.push(allDone.slice(i, i+2));
+    const correct = allDone.filter(x => x.correct).length;
+    const wrong = allDone.filter(x => !x.correct).length;
+
+    return (
+      <div className="screen">
+        <div className="card">
+          <span style={{fontSize:56, display:'block', marginBottom:8, animation:'bounce 1.5s ease-in-out infinite'}}>{mascot}</span>
+          <h2 className="end-header">{t.congrats}</h2>
+          <p style={{color:'rgba(255,255,255,0.6)', fontWeight:700, marginBottom:14}}>{studentName}</p>
+
+          <div className="score-pills">
+            <span className="pill pill-green">✅ {correct} {lang==='it'?'corrette':'correct'}</span>
+            {wrong > 0 && <span className="pill pill-red">❌ {wrong} {lang==='it'?'errori':'errors'}</span>}
+            <span className="pill pill-blue">⏱ {formatDur(Math.floor(((playEnd||Date.now())-sessionStart)/1000))}</span>
+          </div>
+
+          <table className="summary-table">
+            <tbody>
+              {rows.map((r,idx) => (
+                <tr key={idx}>
+                  {r.map((ex,i) => (
+                    <td key={i}>
+                      {ex.qPre}{' '}
+                      {ex.correct
+                        ? <span className="correct-ans">{ex.a}</span>
+                        : <>
+                            <span className="user-ans-red">{ex.userAns}</span>
+                            <input
+                              ref={el => corrRefs.current[ex.id]=el}
+                              className={`input-corr ${corrMatch(corrections[ex.id]||'',ex)?'ok':''} ${(corrAttempts[ex.id]||0)>=2 && !corrMatch(corrections[ex.id]||'',ex)?'hint':''}`}
+                              value={corrections[ex.id]||''}
+                              onChange={e=>handleCorrection(ex.id,e.target.value,ex)}
+                              onKeyDown={e=>handleCorrKeyDown(e,ex.id,ex)}
+                              placeholder=""
+                              type="number"
+                              inputMode="numeric"
+                            />
+                          </>
+                      }
+                      {' '}{ex.qPost}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <button className="btn-exit" onClick={saveAndExit}>{t.back}</button>
+        </div>
+        <div className="version-tag">v 1.0.0</div>
+      </div>
+    );
+  }
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

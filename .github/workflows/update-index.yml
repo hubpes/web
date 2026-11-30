@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - '*.html'
-      - '*.htm'
+      - '**/*.html'
+      - '**/*.htm'
       - 'scripts/update_index.py'
       - '.github/workflows/update-index.yml'
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add -- '**/index.html' index.html
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Automatically update HTML index"
           git push origin main

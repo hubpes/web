@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Visual Frazioni v1.4.4 - Maestro Hubert</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #e8f4f8; padding: 20px; min-height: 95vh; margin: 0; 
+            display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+        }
+        .container { 
+            max-width: 850px; width: 100%; background: white; padding: 40px 30px; 
+            border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); position: relative; 
+        }
+        #stats-counter { position: absolute; top: 20px; left: 20px; background: #2c3e50; color: white; padding: 10px 18px; border-radius: 12px; font-weight: bold; }
+        .stat-err { color: #ff7675; margin-left: 15px; }
+        .header { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px; }
+        .btn-top { padding: 15px 22px; border-radius: 12px; border: none; cursor: pointer; font-weight: bold; font-size: 1.2em; }
+        .btn-lang { background: #9b59b6; color: white; }
+        .exercise-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 20px; padding: 30px; text-align: center; }
+        .math-row { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 20px; }
+        .frac-input-group { display: inline-flex; flex-direction: column; gap: 8px; vertical-align: middle; }
+        .frac-line-ui { border-top: 5px solid #2c3e50; width: 100px; }
+        .input-box { 
+            width: 90px; padding: 12px; font-size: 2.5em; border: 4px solid #bdc3c7; 
+            border-radius: 15px; text-align: center; outline: none; transition: 0.3s; background: white;
+        }
+        .input-box.correct { background-color: #d4edda !important; border-color: #2ecc71 !important; color: #155724; }
+        .input-box.wrong { background-color: #f8d7da !important; border-color: #e74c3c !important; }
+        .btn-main { 
+            background: #27ae60; color: white; padding: 22px; border: none; border-radius: 15px; 
+            font-size: 1.6em; cursor: pointer; width: 100%; max-width: 450px; margin-top: 30px; font-weight: bold; 
+        }
+        .version-label { position: fixed; bottom: 10px; right: 15px; font-size: 12px; color: #bdc3c7; pointer-events: none; }
+    </style>
+</head>
+<body onclick="handleGlobalClick()">
+
+<div class="container" onclick="event.stopPropagation()">
+    <div id="stats-counter">
+        <span id="label-done">Svolti:</span> <span id="count-done">0</span>
+        <span id="label-err" class="stat-err">Errori:</span> <span id="count-err">0</span>
+    </div>
+    <div class="header">
+        <button class="btn-top btn-lang" onclick="toggleLang(event)">IT / DE</button>
+    </div>
+    <div class="exercise-card">
+        <h2 id="instruction" style="color: #2980b9; margin-top: 0;"></h2>
+        <canvas id="fractionCanvas" width="400" height="240" style="margin: 10px auto; display: block; max-width: 100%;"></canvas>
+        <div class="math-row">
+            <span style="font-size: 3.5em;">➡️</span>
+            <div class="frac-input-group">
+                <input type="text" inputmode="numeric" id="ans-num" class="input-box" placeholder="n" 
+                       oninput="checkAuto(this, 'num')" onkeydown="handleNav(event, 'num')" onclick="event.stopPropagation()">
+                <div class="frac-line-ui"></div>
+                <input type="text" inputmode="numeric" id="ans-den" class="input-box" placeholder="d" 
+                       oninput="checkAuto(this, 'den')" onkeydown="handleNav(event, 'den')" onclick="event.stopPropagation()">
+            </div>
+        </div>
+        <button class="btn-main" id="btn-action" onclick="btnAction(event)"></button>
+    </div>
+</div>
+<div class="version-label">Ver. 1.4.4</div>
+
+<script>
+let currentLang = 'it', isSolved = false, stats = { done: 0, err: 0 }, currentN = 0, currentD = 0;
+const content = {
+    it: { instr: "Quale frazione vedi?", btnV: "Verifica", btnN: "Prossima Frazione", done: "Svolti:", err: "Errori:" },
+    de: { instr: "Welcher Bruch ist das?", btnV: "Prüfen", btnN: "Nächste Aufgabe", done: "Aufgaben:", err: "Fehler:" }
+};
+
+// Navigazione globale per Brave e Tablet
+window.addEventListener('keydown', function(e) {
+    if (isSolved && (e.key === 'Enter' || e.key === 'Tab')) {
+        e.preventDefault();
+        generate();
+    }
+});
+
+function toggleLang(e) { e.stopPropagation(); currentLang = currentLang === 'it' ? 'de' : 'it'; updateUI(); }
+function updateUI() {
+    const t = content[currentLang];
+    document.getElementById('instruction').innerText = t.instr;
+    document.getElementById('label-done').innerText = t.done;
+    document.getElementById('label-err').innerText = t.err;
+    document.getElementById('btn-action').innerText = isSolved ? t.btnN : t.btnV;
+}
+
+function drawFraction(n, d) {
+    const canvas = document.getElementById('fractionCanvas'), ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineWidth = 4; ctx.strokeStyle = "#2c3e50"; ctx.lineJoin = "round";
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const shapes = ['circle', 'rect', 'hexagon', 'triangle'];
+    const type = shapes[Math.floor(Math.random() * shapes.length)];
+
+    if (type === 'circle') {
+        const r = 95;
+        for (let i = 0; i < d; i++) {
+            ctx.beginPath(); ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, i * (2 * Math.PI / d) - Math.PI/2, (i + 1) * (2 * Math.PI / d) - Math.PI/2);
+            ctx.lineTo(cx, cy);
+            ctx.fillStyle = i < n ? "#3498db" : "white"; ctx.fill(); ctx.stroke();
+        }
+    } else if (type === 'rect') {
+        const w = 300, h = 100, x = cx - 150, y = cy - 50, step = w / d;
+        for (let i = 0; i < d; i++) {
+            ctx.beginPath(); ctx.rect(x + (i * step), y, step, h);
+            ctx.fillStyle = i < n ? "#e67e22" : "white"; ctx.fill(); ctx.stroke();
+        }
+    } else {
+        const r = 105, sides = (type === 'hexagon') ? 6 : 3;
+        const angStep = (2 * Math.PI / sides);
+        ctx.save(); ctx.beginPath();
+        for(let i=0; i<sides; i++) {
+            let a = i * angStep - Math.PI/2;
+            ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        }
+        ctx.closePath(); ctx.clip();
+        for (let i = 0; i < d; i++) {
+            ctx.beginPath(); ctx.moveTo(cx, cy);
+            let aS = (i * 2 * Math.PI / d) - Math.PI/2, aE = ((i + 1) * 2 * Math.PI / d) - Math.PI/2;
+            ctx.arc(cx, cy, r * 2, aS, aE); ctx.lineTo(cx, cy);
+            ctx.fillStyle = i < n ? (sides===6?"#9b59b6":"#2ecc71") : "white"; ctx.fill();
+        }
+        ctx.restore(); ctx.beginPath();
+        for(let i=0; i<sides; i++) {
+            let a = i * angStep - Math.PI/2;
+            ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        }
+        ctx.closePath(); ctx.stroke();
+        for(let i=0; i<d; i++) {
+            let a = (i * 2 * Math.PI / d) - Math.PI/2;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); ctx.stroke();
+        }
+    }
+}
+
+function generate() {
+    isSolved = false;
+    const dens = [2, 3, 4, 6, 8];
+    currentD = dens[Math.floor(Math.random() * dens.length)];
+    currentN = Math.floor(Math.random() * (currentD - 1)) + 1;
+    drawFraction(currentN, currentD);
+    const iNum = document.getElementById('ans-num'), iDen = document.getElementById('ans-den');
+    [iNum, iDen].forEach(i => { i.value = ''; i.className = 'input-box'; });
+    updateUI(); setTimeout(() => iNum.focus(), 200);
+}
+
+function checkAuto(el, type) {
+    if (isSolved) return;
+    const val = parseInt(el.value);
+    const target = (type === 'num' ? currentN : currentD);
+    
+    if (val === target) {
+        el.classList.add('correct'); el.classList.remove('wrong');
+        if (type === 'num') document.getElementById('ans-den').focus();
+        checkCompletion();
+    }
+}
+
+function checkFinalManual() {
+    if (isSolved) return;
+    const nEl = document.getElementById('ans-num'), dEl = document.getElementById('ans-den');
+    let ok = true;
+    if (parseInt(nEl.value) !== currentN) { nEl.classList.add('wrong'); ok = false; }
+    if (parseInt(dEl.value) !== currentD) { dEl.classList.add('wrong'); ok = false; }
+    
+    if (!ok) {
+        stats.err++; document.getElementById('count-err').innerText = stats.err;
+        setTimeout(() => { 
+            if (nEl.classList.contains('wrong')) { nEl.value = ''; nEl.classList.remove('wrong'); }
+            if (dEl.classList.contains('wrong')) { dEl.value = ''; dEl.classList.remove('wrong'); }
+        }, 800);
+    } else {
+        checkCompletion();
+    }
+}
+
+function checkCompletion() {
+    const n = parseInt(document.getElementById('ans-num').value);
+    const d = parseInt(document.getElementById('ans-den').value);
+    if (n === currentN && d === currentD) {
+        isSolved = true; stats.done++; 
+        document.getElementById('count-done').innerText = stats.done;
+        updateUI();
+    }
+}
+
+function handleNav(e, type) {
+    if (isSolved) {
+        if (e.key === 'Enter') generate();
+        return;
+    }
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        if (type === 'num') document.getElementById('ans-den').focus();
+        else checkFinalManual();
+    }
+}
+
+function btnAction(e) { 
+    if(e) e.stopPropagation(); 
+    if(isSolved) generate(); 
+    else checkFinalManual();
+}
+
+function handleGlobalClick() { if (isSolved) generate(); }
+window.onload = generate;
+</script>
+</body>
+</html>

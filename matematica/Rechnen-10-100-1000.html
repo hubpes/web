@@ -1,0 +1,1349 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Moltiplicazioni e Divisioni 🚀</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #FFD93D;
+      --orange: #FF6B35;
+      --pink: #FF6B9D;
+      --purple: #7B2FBE;
+      --blue: #4CC9F0;
+      --green: #06D6A0;
+      --red: #EF233C;
+      --dark: #1A1A2E;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #0f0c29;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--white);
+    }
+
+    /* NUMBERS BG - dots removed, numbers float instead */
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 15px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* LANG BAR */
+    .lang-bar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 15px;
+      max-width: 720px;
+    }
+    .lang-btn {
+      font-size: 26px;
+      cursor: pointer;
+      filter: grayscale(1) brightness(0.6);
+      transition: all 0.3s;
+      background: none;
+      border: none;
+      border-radius: 50%;
+      padding: 4px;
+    }
+    .lang-btn.active {
+      filter: grayscale(0) brightness(1);
+      transform: scale(1.3);
+      drop-shadow: 0 0 8px gold;
+    }
+
+    /* CARD */
+    .card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255,255,255,0.12);
+      padding: 28px 24px;
+      border-radius: 28px;
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    /* HERO HEADER */
+    .hero-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(22px, 5vw, 38px);
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--blue);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+    }
+
+    /* MASCOT */
+    .mascot {
+      font-size: 64px;
+      display: block;
+      margin: 0 auto 12px;
+      animation: bounce 2s ease-in-out infinite;
+      line-height: 1;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* SETUP ROW */
+    .setup-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    .input-group { display: flex; flex-direction: column; gap: 4px; }
+    .input-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue);
+    }
+    .input-setup {
+      padding: 10px 14px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      outline: none;
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      transition: border-color 0.2s;
+    }
+    .input-setup::placeholder { color: rgba(255,255,255,0.4); }
+    .input-setup:focus { border-color: var(--yellow); }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* CHECKBOX GROUP */
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 16px auto;
+      width: fit-content;
+      background: rgba(255,255,255,0.05);
+      padding: 16px 20px;
+      border-radius: 18px;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+    }
+    .checkbox-item input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--yellow);
+      cursor: pointer;
+    }
+
+    /* BUTTONS */
+    .btn-start {
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      color: #1a1a2e;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: 'Fredoka One', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,107,53,0.5);
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 1px;
+    }
+    .btn-start:hover { transform: scale(1.05); box-shadow: 0 8px 28px rgba(255,107,53,0.7); }
+    .btn-start:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white;
+      padding: 10px 22px;
+      border-radius: 50px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(123,47,190,0.4);
+      transition: transform 0.15s;
+    }
+    .btn-secondary:hover { transform: scale(1.05); }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, var(--red), #c9184a);
+      color: white;
+      padding: 11px 24px;
+      border-radius: 50px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 4px 14px rgba(239,35,60,0.4);
+      transition: transform 0.15s;
+    }
+    .btn-pdf:hover { transform: scale(1.05); }
+
+    .btn-exit {
+      background: linear-gradient(135deg, var(--green), #028a6a);
+      color: #1a1a2e;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      font-size: 18px;
+      font-weight: 900;
+      font-family: 'Fredoka One', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(6,214,160,0.4);
+      transition: transform 0.15s;
+    }
+    .btn-exit:hover { transform: scale(1.05); }
+
+    /* HISTORY */
+    .history-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 22px;
+      background: rgba(255,255,255,0.04);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .hist-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .hist-table th {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      color: white;
+      padding: 10px 8px;
+      font-weight: 800;
+    }
+    .hist-table th:first-child { border-radius: 10px 0 0 10px; }
+    .hist-table th:last-child { border-radius: 0 10px 10px 0; }
+    .hist-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+    }
+    .hist-table tr:last-child td { border-bottom: none; }
+
+    /* SECTION DIVIDER */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+      color: rgba(255,255,255,0.3);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* PREVIEW TABLE */
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 15px;
+      text-align: left;
+    }
+    .preview-table td {
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 12px;
+      color: rgba(255,255,255,0.85);
+      font-weight: 700;
+    }
+    .idx-col {
+      width: 36px;
+      background: rgba(255,255,255,0.05);
+      font-weight: 800;
+      text-align: center;
+      color: var(--blue);
+      font-size: 12px;
+    }
+
+    /* ===== PLAYING PHASE ===== */
+    .play-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+      gap: 20px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      border-radius: 50px;
+      transition: width 0.5s ease;
+    }
+
+    .play-card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(12px);
+      border: 3px solid rgba(255,255,255,0.15);
+      border-radius: 32px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    .timer-badge {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      background: none;
+      color: rgba(255,255,255,0.28);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    .counter-badge {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 50px;
+    }
+
+    .question-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 24px 0 30px;
+      flex-wrap: nowrap;
+      overflow: visible;
+    }
+
+    .text-part {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(22px, 4.5vw, 42px);
+      color: white;
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      flex-shrink: 1;
+    }
+
+    .input-field {
+      width: 160px;
+      height: 68px;
+      border: 4px solid var(--yellow);
+      border-radius: 20px;
+      font-size: 32px;
+      font-family: 'Fredoka One', cursive;
+      text-align: center;
+      font-weight: 900;
+      outline: none;
+      background: rgba(255,217,61,0.12);
+      color: var(--yellow);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(255,217,61,0.2);
+    }
+    .input-field:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 30px rgba(255,107,53,0.4);
+    }
+    .input-field::placeholder {
+      color: rgba(255,217,61,0.45);
+      font-size: 28px;
+    }
+
+    .hint-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* STARS ANIMATION */
+    .floating-stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      font-size: 20px;
+      animation: float linear infinite;
+      opacity: 0.5;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    /* END PHASE */
+    .end-header {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(28px, 6vw, 48px);
+      background: linear-gradient(90deg, var(--yellow), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+    .trophy { font-size: 56px; display: block; margin-bottom: 8px; animation: bounce 1.5s ease-in-out infinite; }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 20px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .summary-table td {
+      width: 50%;
+      padding: 14px 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      vertical-align: middle;
+      text-align: left;
+    }
+    .correct-ans { color: var(--green); font-weight: 900; margin: 0 6px; }
+    .user-ans-red {
+      color: var(--red);
+      font-weight: 900;
+      text-decoration: line-through;
+      margin-right: 6px;
+    }
+    .input-corr {
+      width: 110px;
+      padding: 7px 10px;
+      border: 2px solid var(--red);
+      border-radius: 12px;
+      font-size: 20px;
+      text-align: center;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      background: rgba(239,35,60,0.1);
+      color: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-corr.ok {
+      border-color: var(--green);
+      background: rgba(6,214,160,0.15);
+      color: var(--green);
+    }
+    .input-corr.hint {
+      border-color: var(--yellow);
+      background: rgba(255,217,61,0.1);
+      color: var(--yellow);
+      animation: pulse-hint 0.4s ease;
+    }
+    @keyframes pulse-hint {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* VERSION */
+    .btn-stop {
+      background: rgba(239,35,60,0.12);
+      color: #ff8a8a;
+      border: 2px solid rgba(239,35,60,0.35);
+      padding: 9px 26px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      margin-top: 14px;
+    }
+    .btn-stop:hover { background: rgba(239,35,60,0.28); border-color: rgba(239,35,60,0.65); }
+
+
+    /* INFO MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+    .modal-box {
+      background: linear-gradient(145deg, #1a1a2e, #16213e);
+      border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      padding: 30px 28px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity:0 } to { transform: translateY(0); opacity:1 } }
+    .modal-close {
+      position: absolute; top: 14px; right: 16px;
+      background: rgba(255,255,255,0.1); border: none;
+      color: white; font-size: 20px; width: 34px; height: 34px;
+      border-radius: 50%; cursor: pointer; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.22); }
+    .modal-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 22px;
+      background: linear-gradient(90deg, var(--yellow), var(--orange));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 18px;
+      padding-right: 36px;
+    }
+    .modal-body { font-size: 14px; line-height: 1.75; color: rgba(255,255,255,0.88); font-weight: 600; }
+    .modal-body p { margin-bottom: 12px; }
+    .modal-body strong { color: var(--yellow); }
+    .modal-body em { color: var(--blue); font-style: normal; font-weight: 800; }
+
+    .info-btns {
+      display: flex; gap: 10px; justify-content: center;
+      margin-top: 6px; flex-wrap: wrap;
+    }
+    .btn-info-kids {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white; border: none; padding: 9px 20px;
+      border-radius: 50px; font-size: 14px; font-weight: 800;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(123,47,190,0.35);
+      transition: transform 0.15s;
+    }
+    .btn-info-kids:hover { transform: scale(1.05); }
+    .btn-info-adults {
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.8); border: 2px solid rgba(255,255,255,0.2);
+      padding: 9px 20px; border-radius: 50px;
+      font-size: 14px; font-weight: 800;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .btn-info-adults:hover { background: rgba(255,255,255,0.15); transform: scale(1.05); }
+
+    .version-tag {
+      position: fixed;
+      bottom: 10px;
+      right: 15px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      font-weight: 700;
+      z-index: 999;
+    }
+
+    /* SCORE BADGE */
+    .score-pills {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 10px 0 18px;
+    }
+    .pill {
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .pill-green { background: rgba(6,214,160,0.2); color: var(--green); border: 2px solid var(--green); }
+    .pill-red { background: rgba(239,35,60,0.2); color: #ff6b6b; border: 2px solid #ff6b6b; }
+    .pill-blue { background: rgba(76,201,240,0.2); color: var(--blue); border: 2px solid var(--blue); }
+
+    /* PDF section title */
+    .section-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px;
+      color: var(--yellow);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="floating-stars" id="stars"></div>
+<div id="root"></div>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  const bgItems = [
+    '10','100','1.000',
+    '× 10','× 100','× 1.000',
+    ': 10',': 100',': 1.000',
+    '0,5','1,5','2,5','3,5','0,25','0,75',
+    '×','÷','=',
+    '24','48','120','250','350','750','1.500','2.500',
+    '10','100','1.000','× 10',': 100'
+  ];
+  const colors = ['rgba(255,217,61,0.18)','rgba(76,201,240,0.15)','rgba(255,107,157,0.15)','rgba(6,214,160,0.13)','rgba(255,107,53,0.15)'];
+  for(let i=0; i<28; i++) {
+    const s = document.createElement('span');
+    s.className = 'star';
+    s.textContent = bgItems[Math.floor(Math.random()*bgItems.length)];
+    s.style.left = Math.random()*100 + '%';
+    s.style.animationDuration = (10 + Math.random()*16) + 's';
+    s.style.animationDelay = (-Math.random()*20) + 's';
+    s.style.fontSize = (13 + Math.random()*14) + 'px';
+    s.style.fontFamily = "'Fredoka One', cursive";
+    s.style.fontWeight = '700';
+    s.style.color = colors[Math.floor(Math.random()*colors.length)];
+    s.style.opacity = '0.7';
+    s.style.whiteSpace = 'nowrap';
+    starsEl.appendChild(s);
+  }
+</script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+const { jsPDF } = window.jspdf;
+
+const translations = {
+  it: {
+    sub: "Allenati con Maestro Hubert! 🦁", nameLab: "Il mio nome", timeLab: "Minuti", opsLab: "Operazioni",
+    opt1: "Moltiplicazioni (×10, ×100, ×1.000)", opt2: "Divisioni (÷10, ÷100, ÷1.000)", opt3: "Trova l'operatore (es. ×10, ÷100)", opt3b: "Solo numeri decimali", opt4: "Misto: interi + decimali (alternati)",
+    start: "COMINCIA! 🚀", congrats: "Esercitazione Conclusa!",
+    back: "💾 Salva ed Esci", hName: "Alunno", hDate: "Data", hHour: "Ora", hTot: "Totale", hErr: "Errori", hCorr: "Corr.", hDur: "Durata", hAvg: "Media", hOpts: "Opzioni",
+    vName: "Moltiplicazioni e divisioni per 10, 100 e 1000", pdfGen: "📄 Genera Scheda PDF", previewBtn: "Anteprima", pdfBtn: "⬇️ SCARICA PDF",
+    histTitle: "I miei risultati 📊", nameRequired: "Inserisci il tuo nome! 👆", pressEnter: "Premi INVIO per confermare", inputHint: "💡 Scrivi qui la tua risposta"
+  },
+  en: {
+    sub: "Practice with Teacher Hubert! 🦁", nameLab: "My name", timeLab: "Minutes", opsLab: "Exercises",
+    opt1: "Multiplications (×10, ×100, ×1.000)", opt2: "Divisions (÷10, ÷100, ÷1.000)", opt3: "Find the operator (e.g. ×10, ÷100)", opt3b: "Decimal numbers only", opt4: "Mixed: integers + decimals (alternating)",
+    start: "START! 🚀", congrats: "Exercise Finished!",
+    back: "💾 Save and Exit", hName: "Student", hDate: "Date", hHour: "Time", hTot: "Total", hErr: "Errors", hCorr: "Corr.", hDur: "Duration", hAvg: "Avg", hOpts: "Options",
+    vName: "Multiplications and divisions by 10, 100 and 1000", pdfGen: "📄 Generate PDF Sheet", previewBtn: "Preview", pdfBtn: "⬇️ DOWNLOAD PDF",
+    histTitle: "My results 📊", nameRequired: "Enter your name! 👆", pressEnter: "Press ENTER to confirm", inputHint: "💡 Type your answer here"
+  },
+  de: {
+    sub: "Üben mit Lehrer Hubert! 🦁", nameLab: "Mein Name", timeLab: "Minuten", opsLab: "Aufgaben",
+    opt1: "Multiplikationen (×10, ×100, ×1.000)", opt2: "Divisionen (÷10, ÷100, ÷1.000)", opt3: "Operator finden (z.B. ×10, ÷100)", opt3b: "Nur Dezimalzahlen", opt4: "Gemischt: Ganze + Dezimal (abwechselnd)",
+    start: "LOS! 🚀", congrats: "Übung beendet!",
+    back: "💾 Speichern & Beenden", hName: "Schüler", hDate: "Datum", hHour: "Zeit", hTot: "Gesamt", hErr: "Fehler", hCorr: "Korr.", hDur: "Dauer", hAvg: "Durchschn.", hOpts: "Optionen",
+    vName: "Multiplikationen und Divisionen durch 10, 100 und 1000", pdfGen: "📄 PDF erstellen", previewBtn: "Vorschau", pdfBtn: "⬇️ PDF HERUNTERLADEN",
+    histTitle: "Meine Ergebnisse 📊", nameRequired: "Gib deinen Namen ein! 👆", pressEnter: "ENTER drücken zum Bestätigen", inputHint: "💡 Antwort hier eingeben"
+  }
+};
+
+const superNF = (v) => {
+  if (v === null || v === undefined || v === "") return "";
+  let text = v.toString();
+  text = text.replace(/x/g, ' × ').replace(/:/g, ' : ').replace(/=/g, ' = ');
+  text = text.replace(/-?\d+([,]\d+)?/g, (match) => {
+    if (match.includes(',')) {
+      const parts = match.split(',');
+      const clean = parts[0].replace(/\./g, '');
+      return clean.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + parts[1];
+    }
+    const clean = match.replace(/\./g, '');
+    return clean.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  });
+  return text;
+};
+
+const smartReplace = (v) => v.toString().replace(/\*/g, 'x').replace(/×/g, 'x').replace(/⋅/g, 'x').replace(/\//g, ':').replace(/÷/g, ':');
+const cleanDec = (v) => v.toString().replace(/,/g, '.');
+const clean = (v) => smartReplace(cleanDec(v)).replace(/[\.\s]/g, '').toLowerCase();
+const formatDur = (s) => { const m = Math.floor(s / 60); const sec = s % 60; return `${m}:${sec.toString().padStart(2, '0')}`; };
+
+function App() {
+  const [lang, setLang] = useState('it');
+  const t = translations[lang];
+  const [phase, setPhase] = useState("start");
+  const [studentName, setStudentName] = useState(localStorage.getItem('studentName') || "");
+  const [timerMinutes, setTimerMinutes] = useState(10);
+  const [history, setHistory] = useState(() => JSON.parse(localStorage.getItem('exHist_v178') || "[]"));
+  const [selection, setSelection] = useState({ molti: true, divi: true, mancanti: true, soloDecimali: false, decimali: false });
+  const [numToExtract, setNumToExtract] = useState(40);
+  const [numOps, setNumOps] = useState(20);
+  const [pdfEx, setPdfEx] = useState([]);
+  const [exercises, setExercises] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [timerActive, setTimerActive] = useState(false);
+  const [allDone, setAllDone] = useState([]);
+  const [corrections, setCorrections] = useState({});
+  const [corrAttempts, setCorrAttempts] = useState({});
+  const [sessionStart, setSessionStart] = useState(null);
+  const [playEnd, setPlayEnd] = useState(null);
+  const [nameError, setNameError] = useState(false);
+  const [infoModal, setInfoModal] = useState(null); // null | 'kids' | 'adults'
+  const [mascot, setMascot] = useState(localStorage.getItem('mascot') || '🦁');
+  const [showPicker, setShowPicker] = useState(false);
+  const MASCOTS = ['🦁','🐯','🐻','🦊','🐼','🐨','🐸','🐧','🦄','🐲','🚀','⭐','🌈','🎯','🏆','🤖','👾','🎮','🦋','🌸'];
+  const timerRef = useRef(null);
+  const corrRefs = useRef({});
+
+  useEffect(() => {
+    localStorage.setItem('studentName', studentName);
+    localStorage.setItem('exHist_v178', JSON.stringify(history));
+    localStorage.setItem('mascot', mascot);
+  }, [studentName, history, mascot]);
+
+  useEffect(() => {
+    if (timerActive && timeLeft > 0) {
+      timerRef.current = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+    } else if (timeLeft === 0 && timerActive) {
+      setTimerActive(false);
+      setPlayEnd(Date.now());
+      setPhase("end");
+    }
+    return () => clearInterval(timerRef.current);
+  }, [timerActive, timeLeft]);
+
+  const fmtDec = (n) => {
+    if (n % 1 === 0) return n.toString();
+    for (let d = 1; d <= 4; d++) {
+      const s = n.toFixed(d);
+      if (parseFloat(s) === n) return s.replace('.', ',');
+    }
+    return n.toFixed(2).replace('.', ',');
+  };
+  const decBases = [1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5,9.5,0.3,0.6,0.7,0.4,1.2,2.4,3.6,4.8,12.5,0.25,0.75];
+
+  const buildIntPool = () => {
+    let mM = [], mD = [], mO = [];
+    if (selection.molti) [10, 100, 1000].forEach(m => { for(let i=1; i<=45; i++) mM.push({ qPre: `${i*24} x ${m} =`, qPost: "", a: (i*24*m).toString(), isOp: false }); });
+    if (selection.divi) [10, 100, 1000].forEach(d => { for(let i=1; i<=45; i++) mD.push({ qPre: `${i*26*d} : ${d} =`, qPost: "", a: (i*26).toString(), isOp: false }); });
+    if (selection.mancanti) {
+      const ops = [{s:'x10',v:10},{s:'x100',v:100},{s:'x1000',v:1000},{s:':10',v:10},{s:':100',v:100},{s:':1000',v:1000}];
+      ops.forEach(op => { for(let i=1; i<=25; i++){ let b=i*28; if(op.s.startsWith('x')) mO.push({ qPre:`${b}`, qPost:`= ${b*op.v}`, a:op.s, isOp:true }); else mO.push({ qPre:`${b*op.v}`, qPost:`= ${b}`, a:op.s, isOp:true }); }});
+    }
+    return {mM, mD, mO};
+  };
+
+  const buildDecPool = () => {
+    let mM = [], mD = [], mO = [];
+    const smallBases = [1.5,2.5,3.5,4.5,5.5,0.5,1.2,2.4,0.25,0.75];
+    if (selection.molti) {
+      [10, 100].forEach(m => { decBases.forEach(b => {
+        const res = parseFloat((b*m).toFixed(4));
+        mM.push({ qPre:`${fmtDec(b)} x ${m} =`, qPost:"", a:fmtDec(res), isOp:false, isDecimal:true });
+      }); });
+      smallBases.forEach(b => {
+        const res = parseFloat((b*1000).toFixed(4));
+        mM.push({ qPre:`${fmtDec(b)} x 1000 =`, qPost:"", a:fmtDec(res), isOp:false, isDecimal:true });
+      });
+    }
+    if (selection.divi) {
+      [10, 100].forEach(d => { decBases.forEach(b => {
+        const num = parseFloat((b*d).toFixed(4));
+        mD.push({ qPre:`${fmtDec(num)} : ${d} =`, qPost:"", a:fmtDec(b), isOp:false, isDecimal:true });
+      }); });
+      smallBases.forEach(b => {
+        const num = parseFloat((b*1000).toFixed(4));
+        mD.push({ qPre:`${fmtDec(num)} : 1000 =`, qPost:"", a:fmtDec(b), isOp:false, isDecimal:true });
+      });
+    }
+    if (selection.mancanti) {
+      // "trova operatore" con basi decimali: es. 1,5 __ = 15 (risposta: x10)
+      const ops = [{s:'x10',v:10},{s:'x100',v:100},{s:'x1000',v:1000},{s:':10',v:10},{s:':100',v:100},{s:':1000',v:1000}];
+      ops.forEach(op => {
+        decBases.forEach(b => {
+          if (op.s.startsWith('x')) {
+            const res = parseFloat((b*op.v).toFixed(4));
+            mO.push({ qPre:`${fmtDec(b)}`, qPost:`= ${fmtDec(res)}`, a:op.s, isOp:true, isDecimal:true });
+          } else {
+            const num = parseFloat((b*op.v).toFixed(4));
+            mO.push({ qPre:`${fmtDec(num)}`, qPost:`= ${fmtDec(b)}`, a:op.s, isOp:true, isDecimal:true });
+          }
+        });
+      });
+    }
+    return {mM, mD, mO};
+  };
+
+  const getBalancedPool = (limit) => {
+    // SOLO DECIMALI
+    if (selection.soloDecimali) {
+      const {mM, mD, mO} = buildDecPool();
+      [mM, mD, mO].forEach(a => a.sort(() => Math.random()-0.5));
+      let f=[]; let iM=0, iD=0, iO=0;
+      while(f.length < limit){
+        let ok=false;
+        if(selection.molti && iM<mM.length){f.push(mM[iM++]);ok=true;if(f.length>=limit)break;}
+        if(selection.divi && iD<mD.length){f.push(mD[iD++]);ok=true;if(f.length>=limit)break;}
+        if(selection.mancanti && iO<mO.length){f.push(mO[iO++]);ok=true;if(f.length>=limit)break;}
+        if(!ok)break;
+      }
+      return f;
+    }
+
+    // MISTO: alternato intero/decimale
+    if (selection.decimali) {
+      const {mM:iM_arr, mD:iD_arr, mO:iO_arr} = buildIntPool();
+      const {mM:dM_arr, mD:dD_arr} = buildDecPool();
+      [iM_arr,iD_arr,iO_arr,dM_arr,dD_arr].forEach(a=>a.sort(()=>Math.random()-0.5));
+      // Build interleaved: int then dec then int then dec...
+      let intBuf=[], decBuf=[];
+      let iiM=0,iiD=0,iiO=0,idM=0,idD=0;
+      for(let k=0;k<limit*2;k++){
+        if(selection.molti && iiM<iM_arr.length) intBuf.push(iM_arr[iiM++]);
+        if(selection.divi && iiD<iD_arr.length) intBuf.push(iD_arr[iiD++]);
+        if(selection.mancanti && iiO<iO_arr.length) intBuf.push(iO_arr[iiO++]);
+      }
+      for(let k=0;k<limit*2;k++){
+        if(idM<dM_arr.length) decBuf.push(dM_arr[idM++]);
+        if(idD<dD_arr.length) decBuf.push(dD_arr[idD++]);
+      }
+      let f=[]; let pi=0,pd=0;
+      while(f.length<limit){
+        if(pi<intBuf.length){f.push(intBuf[pi++]);if(f.length>=limit)break;}
+        if(pd<decBuf.length){f.push(decBuf[pd++]);if(f.length>=limit)break;}
+        if(pi>=intBuf.length && pd>=decBuf.length) break;
+      }
+      return f;
+    }
+
+    // SOLO INTERI (default)
+    const {mM, mD, mO} = buildIntPool();
+    [mM, mD, mO].forEach(a => a.sort(() => Math.random()-0.5));
+    let f=[]; let iM=0,iD=0,iO=0;
+    while(f.length<limit){
+      let ok=false;
+      if(selection.molti && iM<mM.length){f.push(mM[iM++]);ok=true;if(f.length>=limit)break;}
+      if(selection.divi && iD<mD.length){f.push(mD[iD++]);ok=true;if(f.length>=limit)break;}
+      if(selection.mancanti && iO<mO.length){f.push(mO[iO++]);ok=true;if(f.length>=limit)break;}
+      if(!ok)break;
+    }
+    return f;
+  };
+
+  const stopGame = () => {
+    setTimerActive(false);
+    setPlayEnd(Date.now());
+    setPhase("end");
+  };
+
+  const startPlay = () => {
+    if (!studentName.trim()) { setNameError(true); return; }
+    const p = getBalancedPool(numOps);
+    if (p.length === 0) return;
+    setNameError(false);
+    setExercises(p); setAllDone([]); setCurrentIndex(0); setAnswer(""); setPlayEnd(null);
+    setTimeLeft(timerMinutes * 60); setSessionStart(Date.now());
+    setTimerActive(true); setPhase("playing");
+  };
+
+  const nextQuestion = () => {
+    if(!answer) return;
+    const cur = exercises[currentIndex];
+    const normalizeAns = (v) => { let s = smartReplace(v.toString()).trim(); s = s.replace(/\s/g,''); if(cur.isDecimal){ return s.replace(',','.'); } return s.replace(/\./g,'').replace(/,/g,''); };
+    const isCorrect = normalizeAns(answer) === normalizeAns(cur.a);
+    setAllDone(prev => [...prev, { ...cur, userAns: answer, correct: isCorrect, id: currentIndex }]);
+    if (currentIndex + 1 < exercises.length) { setCurrentIndex(currentIndex + 1); setAnswer(""); }
+    else { setTimerActive(false); setPlayEnd(Date.now()); setPhase("end"); }
+  };
+
+  const corrMatchesTarget = (val, ex) => {
+    const v = smartReplace(val.toString()).trim().replace(/\s/g,'');
+    const t = smartReplace(ex.a.toString()).trim().replace(/\s/g,'');
+    if (ex.isDecimal) return v.replace(',','.') === t.replace(',','.');
+    return v.replace(/\./g,'').replace(/,/g,'') === t.replace(/\./g,'').replace(/,/g,'');
+  };
+
+  const focusNextError = (id) => {
+    const errorIds = allDone.filter(x => !x.correct).map(x => x.id);
+    const nextErrorId = errorIds.find(eid => eid > id);
+    if (nextErrorId !== undefined) { setTimeout(() => corrRefs.current[nextErrorId]?.focus(), 50); }
+  };
+
+  const applyThousandFmt = (val, isDecimal) => {
+    if (isDecimal) {
+      // keep comma + decimal digits, format only integer part
+      const hasDot = val.includes(',');
+      const [intRaw, decRaw] = hasDot ? val.split(',') : [val, null];
+      const digits = intRaw.replace(/\./g, '');
+      const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return decRaw !== null ? formatted + ',' + decRaw : formatted;
+    } else {
+      // pure integer: strip existing dots, reformat
+      const digits = val.replace(/\./g, '');
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+  };
+
+  const handleCorrection = (id, val, targetEx) => {
+    const replaced = smartReplace(val);
+    setCorrections(prev => ({ ...prev, [id]: replaced }));
+    if (corrMatchesTarget(replaced, targetEx)) {
+      focusNextError(id);
+    }
+  };
+
+  const handleCorrBlur = (id, targetEx) => {
+    if (targetEx.isOp) return;
+    const val = corrections[id] || '';
+    const formatted = applyThousandFmt(val, !!targetEx.isDecimal);
+    if (formatted !== val) {
+      setCorrections(prev => ({ ...prev, [id]: formatted }));
+    }
+  };
+
+  const handleCorrKeyDown = (e, id, targetEx) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const val = corrections[id] || '';
+      const attempts = (corrAttempts[id] || 0);
+      if (!corrMatchesTarget(val, targetEx)) {
+        const newAttempts = attempts + 1;
+        setCorrAttempts(prev => ({ ...prev, [id]: newAttempts }));
+        if (newAttempts >= 3) {
+          // Reveal answer after 2 failed attempts
+          setCorrections(prev => ({ ...prev, [id]: targetEx.a }));
+          setCorrAttempts(prev => ({ ...prev, [id]: 99 }));
+          focusNextError(id);
+        }
+      } else {
+        focusNextError(id);
+      }
+    }
+  };
+
+  const saveAndExit = () => {
+    const duration = Math.floor(((playEnd || Date.now()) - sessionStart) / 1000);
+    const errors = allDone.filter(x => !x.correct).length;
+    const corrected = allDone.every(x => x.correct || clean(corrections[x.id] || "") === clean(x.a));
+    const autoRevealed = allDone.filter(x => !x.correct && corrAttempts[x.id] === 99).length;
+    const newEntry = {
+      id: Date.now(), date: new Date().toLocaleDateString('it-IT'),
+      hour: new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}),
+      name: studentName,
+      total: allDone.length, wrong: errors, corrected: corrected, autoRevealed: autoRevealed, duration: duration,
+      avg: allDone.length > 0 ? (duration / allDone.length).toFixed(1) : 0,
+      opts: { molti: selection.molti, divi: selection.divi, mancanti: selection.mancanti, soloDecimali: selection.soloDecimali, decimali: selection.decimali }
+    };
+    setHistory([newEntry, ...history].slice(0, 15));
+    setCorrections({});
+    setCorrAttempts({});
+    setPhase("start");
+  };
+
+  const generatePDF = () => {
+    const doc = new jsPDF();
+    const drawP = (isK) => {
+      doc.setFontSize(22); doc.text(isK ? (lang==='it'?"CHIAVE - LEHRER HUBERT":"CHIAVE - TEACHER HUBERT") : (lang==='de'?"Multiplikationen und Divisionen":"Moltiplicazioni e divisioni"), 105, 20, {align:"center"});
+      doc.setFontSize(14); doc.text(`${lang==='it'?'Alunno':'Student'}: ${studentName || '____________________'}  Data: ___/___/2026`, 20, 32);
+      let y = 50; doc.setFontSize(16);
+      for (let i=0; i<pdfEx.length; i+=2) {
+        const dEx = (ex, idx, x) => {
+          if(!ex) return;
+          doc.setTextColor(150); doc.setFontSize(10); doc.text(`${idx}.`, x, y);
+          doc.setTextColor(0); doc.setFontSize(16); doc.setFont("helvetica", "normal");
+          let qP = superNF(ex.qPre); doc.text(qP, x+8, y);
+          let off = doc.getTextWidth(qP) + x + 10;
+          if(isK) {
+            doc.setTextColor(200,0,0); doc.setFont("helvetica", "bold");
+            doc.text(superNF(ex.a), off, y);
+            doc.setTextColor(0); doc.setFont("helvetica", "normal");
+          }
+          else { doc.text("________", off, y); }
+          let qS = superNF(ex.qPost); if(qS) doc.text(qS, off + (isK ? doc.getTextWidth(superNF(ex.a))+3 : 22), y);
+        };
+        dEx(pdfEx[i], i+1, 15); dEx(pdfEx[i+1], i+2, 110);
+        y += 11;
+      }
+    };
+    drawP(false); doc.addPage(); drawP(true);
+    doc.save(`Scheda_Hubert.pdf`);
+  };
+
+
+
+  const timerColor = timeLeft < 60 ? '#ff6b6b' : timeLeft < 120 ? '#FFD93D' : '#4CC9F0';
+
+  // ===== START SCREEN =====
+  if (phase === "start") return (
+    <div className="screen">
+      <div className="lang-bar">
+        <button className={`lang-btn ${lang==='it'?'active':''}`} onClick={()=>setLang('it')}>🇮🇹</button>
+        <button className={`lang-btn ${lang==='de'?'active':''}`} onClick={()=>setLang('de')}>🇩🇪</button>
+        <button className={`lang-btn ${lang==='en'?'active':''}`} onClick={()=>setLang('en')}>🇬🇧</button>
+      </div>
+
+      <div className="card">
+        <div style={{position:'relative', display:'inline-block'}}>
+          <span className="mascot" onClick={()=>setShowPicker(!showPicker)} style={{cursor:'pointer', userSelect:'none'}} title="Cambia emoji!">{mascot}</span>
+          <span style={{position:'absolute', bottom:-4, right:-4, fontSize:14, background:'rgba(255,255,255,0.15)', borderRadius:'50%', width:22, height:22, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', pointerEvents:'none'}}>✏️</span>
+        </div>
+        {showPicker && (
+          <div style={{display:'flex', flexWrap:'wrap', justifyContent:'center', gap:8, background:'rgba(0,0,0,0.35)', borderRadius:18, padding:'12px 14px', margin:'8px auto', maxWidth:300, border:'2px solid rgba(255,255,255,0.12)'}}>
+            {MASCOTS.map(e => (
+              <span key={e} onClick={()=>{setMascot(e); setShowPicker(false);}}
+                style={{fontSize:28, cursor:'pointer', padding:4, borderRadius:10, background: e===mascot ? 'rgba(255,217,61,0.25)' : 'transparent', border: e===mascot ? '2px solid #FFD93D' : '2px solid transparent', transition:'all 0.15s'}}>{e}</span>
+            ))}
+          </div>
+        )}
+        <h1 className="hero-title">{t.vName}</h1>
+        <p className="hero-sub">{t.sub}</p>
+        <div className="info-btns">
+          <button className="btn-info-kids" onClick={()=>setInfoModal('kids')}>
+            {lang==='it'?'🎮 Come si gioca':lang==='de'?'🎮 Wie spielt man':'🎮 How to play'}
+          </button>
+          <button className="btn-info-adults" onClick={()=>setInfoModal('adults')}>
+            {lang==='it'?'👨‍🏫 Info insegnanti':lang==='de'?'👨‍🏫 Für Lehrkräfte':'👨‍🏫 For teachers'}
+          </button>
+        </div>
+
+        <div className="setup-row">
+          <div className="input-group">
+            <span className="input-label">💡 {t.nameLab}</span>
+            <input
+              className="input-setup"
+              style={{border: nameError ? '2px solid #FF6B9D' : ''}}
+              value={studentName}
+              placeholder="✏️ Il tuo nome..."
+              onChange={e => { setStudentName(e.target.value); setNameError(false); }}
+            />
+            {nameError && <span style={{color:'#FF6B9D', fontSize:12, fontWeight:700}}>{t.nameRequired}</span>}
+          </div>
+          <div className="input-group">
+            <span className="input-label">💡 {t.timeLab}</span>
+            <input type="number" className="input-setup" style={{width:70}} value={timerMinutes} onChange={e=>setTimerMinutes(e.target.value)} />
+          </div>
+          <div className="input-group">
+            <span className="input-label">💡 {t.opsLab}</span>
+            <input type="number" className="input-setup" style={{width:70}} value={numOps}
+              min="5" max="100"
+              onChange={e=>setNumOps(Math.max(1, parseInt(e.target.value)||20))} />
+          </div>
+        </div>
+
+        <div className="checkbox-group">
+          <label className="checkbox-item">
+            <input type="checkbox" checked={selection.molti} onChange={e=>setSelection({...selection, molti:e.target.checked})} />
+            ✖️ {t.opt1}
+          </label>
+          <label className="checkbox-item">
+            <input type="checkbox" checked={selection.divi} onChange={e=>setSelection({...selection, divi:e.target.checked})} />
+            ➗ {t.opt2}
+          </label>
+          <label className="checkbox-item">
+            <input type="checkbox" checked={selection.mancanti} onChange={e=>setSelection({...selection, mancanti:e.target.checked})} />
+            🔍 {t.opt3}
+          </label>
+          <div style={{height:1, background:'rgba(255,255,255,0.1)', margin:'4px 0'}}></div>
+          <label className="checkbox-item">
+            <input type="checkbox" checked={selection.soloDecimali}
+              onChange={e=>setSelection({...selection, soloDecimali:e.target.checked, decimali: e.target.checked ? false : selection.decimali})} />
+            🔢 {t.opt3b}
+          </label>
+          <label className="checkbox-item">
+            <input type="checkbox" checked={selection.decimali}
+              onChange={e=>setSelection({...selection, decimali:e.target.checked, soloDecimali: e.target.checked ? false : selection.soloDecimali})} />
+            🔀 {t.opt4}
+          </label>
+        </div>
+
+        <button className="btn-start" onClick={startPlay}>{t.start}</button>
+      </div>
+
+      {history.length > 0 && (
+        <div className="card">
+          <h3 style={{color:'#FFD93D', fontFamily:"'Fredoka One', cursive", fontSize:20, marginBottom:14}}>{t.histTitle}</h3>
+          <div className="history-container">
+            <table className="hist-table">
+              <thead>
+                <tr>
+                  <th>{t.hName}</th><th>{t.hDate}</th><th>{t.hHour}</th><th>{t.hOpts}</th><th>{t.hTot}</th>
+                  <th>{t.hErr}</th><th>{t.hCorr}</th><th>{t.hDur}</th><th>{t.hAvg}</th><th>🗑️</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map(h => (
+                  <tr key={h.id}>
+                    <td style={{fontWeight:800, color:'var(--blue)'}}>{h.name || '—'}</td><td>{h.date}</td><td>{h.hour}</td>
+                    <td style={{whiteSpace:'nowrap'}}>
+                      {h.opts ? (<>
+                        {h.opts.molti && <span title="Moltiplicazioni" style={{marginRight:3}}>✖️</span>}
+                        {h.opts.divi && <span title="Divisioni" style={{marginRight:3}}>➗</span>}
+                        {h.opts.mancanti && <span title="Trova operatore" style={{marginRight:3}}>🔍</span>}
+                        {h.opts.soloDecimali && <span title="Solo decimali" style={{marginRight:3}}>🔢</span>}
+                        {h.opts.decimali && <span title="Misto decimali" style={{marginRight:3}}>🔀</span>}
+                      </>) : <span style={{color:'rgba(255,255,255,0.3)',fontSize:11}}>—</span>}
+                    </td>
+                    <td>{superNF(h.total)}</td>
+                    <td style={{color: h.wrong>0?'#ff6b6b':'#06D6A0'}}>{superNF(h.wrong)}</td>
+                    <td>{h.wrong===0?"-":(<>{h.corrected?"✅":"❌"}{h.autoRevealed>0&&<span style={{color:"#ff6b6b",fontWeight:900,marginLeft:4}}>{h.autoRevealed}</span>}</>)}</td>
+                    <td>{formatDur(h.duration)}</td><td>{superNF(h.avg)}s</td>
+                    <td>
+                      <button onClick={()=>setHistory(history.filter(x=>x.id!==h.id))}
+                        style={{background:'none', border:'none', cursor:'pointer', fontSize:16}}>🗑️</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        <h3 className="section-title">{t.pdfGen}</h3>
+        <div className="setup-row" style={{marginTop:12}}>
+          <div className="input-group">
+            <span className="input-label">N° esercizi</span>
+            <input type="number" className="input-setup" style={{width:70}} value={numToExtract} onChange={e=>setNumToExtract(e.target.value)} />
+          </div>
+          <button className="btn-secondary" onClick={()=>setPdfEx(getBalancedPool(numToExtract))}>{t.previewBtn}</button>
+        </div>
+        {pdfEx.length > 0 && (
+          <div style={{marginTop:12}}>
+            <table className="preview-table">
+              <tbody>
+                {Array.from({length: Math.ceil(pdfEx.length/2)}).map((_,i) => (
+                  <tr key={i}>
+                    <td className="idx-col">{i*2+1}</td>
+                    <td>{superNF(pdfEx[i*2].qPre)} ___ {superNF(pdfEx[i*2].qPost)}</td>
+                    {pdfEx[i*2+1] && <>
+                      <td className="idx-col">{i*2+2}</td>
+                      <td>{superNF(pdfEx[i*2+1].qPre)} ___ {superNF(pdfEx[i*2+1].qPost)}</td>
+                    </>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button className="btn-pdf" onClick={generatePDF}>{t.pdfBtn}</button>
+          </div>
+        )}
+      </div>
+
+
+      {infoModal && (
+        <div className="modal-overlay" onClick={()=>setInfoModal(null)}>
+          <div className="modal-box" onClick={e=>e.stopPropagation()}>
+            <button className="modal-close" onClick={()=>setInfoModal(null)}>✕</button>
+            {infoModal === 'kids' && (<>
+              <div className="modal-title">
+                {lang==='it'?'🎮 Come si gioca!':lang==='de'?'🎮 So wird gespielt!':'🎮 How to play!'}
+              </div>
+              <div className="modal-body">
+                {lang==='it' && <><p>Ciao campione! 🦁 Sei pronto ad allenarti con i numeri?</p><p>Scrivi il tuo nome, scegli quanto tempo vuoi giocare e quante operazioni vuoi fare... poi premi <strong>COMINCIA! 🚀</strong></p><p>Apparirà un'operazione: scrivi il risultato e premi <strong>INVIO</strong> per andare avanti. Vai più veloce che puoi!</p><p>Se sbagli, niente panico — hai <strong>tre tentativi</strong> per correggere. Se proprio non ci riesci, l'app ti aiuta 💡</p><p>Alla fine vedrai il tuo punteggio. Riesci a fare meno errori della volta scorsa? 🏆</p></>}
+                {lang==='de' && <><p>Hallo Superstar! 🦁 Bist du bereit, dich mit Zahlen zu trainieren?</p><p>Schreib deinen Namen, wähle wie lange du üben möchtest und wie viele Aufgaben du machen willst... dann drücke <strong>LOS! 🚀</strong></p><p>Es erscheint eine Aufgabe: Schreib das Ergebnis und drücke <strong>ENTER</strong>, um weiterzumachen. So schnell wie möglich!</p><p>Wenn du einen Fehler machst, keine Panik — du hast <strong>drei Versuche</strong> zum Korrigieren. Wenn du es wirklich nicht schaffst, hilft dir die App 💡</p><p>Am Ende siehst du dein Ergebnis. Kannst du weniger Fehler machen als beim letzten Mal? 🏆</p></>}
+                {lang==='en' && <><p>Hello champion! 🦁 Are you ready to train with numbers?</p><p>Write your name, choose how long you want to play and how many exercises to do... then press <strong>START! 🚀</strong></p><p>An operation will appear: write the answer and press <strong>ENTER</strong> to move on. Go as fast as you can!</p><p>If you make a mistake, don't panic — you have <strong>three attempts</strong> to correct it. If you really can't get it, the app will help you 💡</p><p>At the end you'll see your score. Can you make fewer mistakes than last time? 🏆</p></>}
+              </div>
+            </>)}
+            {infoModal === 'adults' && (<>
+              <div className="modal-title">
+                {lang==='it'?'👨‍🏫 Info genitori e insegnanti':lang==='de'?'👨‍🏫 Für Eltern und Lehrkräfte':'👨‍🏫 For parents and teachers'}
+              </div>
+              <div className="modal-body">
+                {lang==='it' && <><p><em>Moltiplicazioni e Divisioni per 10, 100 e 1.000</em> è un'applicazione web gratuita per la scuola elementare, progettata e sviluppata dal maestro Hubert per supportare l'automatizzazione del calcolo mentale attraverso esercitazioni strutturate e personalizzabili.</p><p>L'alunno può esercitarsi su moltiplicazioni, divisioni e ricerca dell'operatore mancante, con la possibilità di includere numeri decimali. Ogni sessione è configurabile: durata, numero di operazioni e tipologia di esercizi. Al termine, l'app guida l'alunno nella correzione autonoma degli errori, con un massimo di <strong>tre tentativi</strong> per operazione prima di rivelare la risposta.</p><p>Lo <strong>storico delle sessioni</strong> registra automaticamente data, ora, errori commessi, velocità media di risposta e opzioni utilizzate — consentendo all'insegnante un monitoraggio rapido dei progressi. È inoltre disponibile un <strong>generatore di schede PDF</strong> stampabili, con o senza chiave delle risposte.</p><p>L'applicazione è disponibile in italiano, tedesco e inglese, funziona su qualsiasi dispositivo senza installazione e salva i dati localmente sul dispositivo.</p></>}
+                {lang==='de' && <><p><em>Multiplikationen und Divisionen durch 10, 100 und 1.000</em> ist eine kostenlose Webanwendung für die Grundschule, entworfen und entwickelt von Lehrer Hubert, um das mentale Rechnen durch strukturierte und individuell anpassbare Übungen zu automatisieren.</p><p>Die Schülerinnen und Schüler können Multiplikationen, Divisionen und das Finden des fehlenden Operators üben, wahlweise auch mit Dezimalzahlen. Jede Sitzung ist konfigurierbar: Dauer, Aufgabenanzahl und Übungsart. Am Ende führt die App die Schüler selbstständig durch die Fehlerkorrektur — mit maximal <strong>drei Versuchen</strong> pro Aufgabe, bevor die Lösung angezeigt wird.</p><p>Der <strong>Sitzungsverlauf</strong> erfasst automatisch Datum, Uhrzeit, Fehleranzahl, durchschnittliche Antwortzeit und verwendete Einstellungen — und ermöglicht der Lehrkraft eine schnelle Lernfortschrittskontrolle. Zusätzlich steht ein <strong>PDF-Generator</strong> für druckbare Übungsblätter zur Verfügung, wahlweise mit oder ohne Lösungsschlüssel.</p><p>Die Anwendung ist auf Italienisch, Deutsch und Englisch verfügbar, läuft auf allen Geräten ohne Installation und speichert Daten lokal auf dem Gerät.</p></>}
+                {lang==='en' && <><p><em>Multiplications and Divisions by 10, 100 and 1,000</em> is a free web application for primary school, designed and developed by Teacher Hubert to support the automatisation of mental arithmetic through structured, customisable practice sessions.</p><p>Students can practise multiplications, divisions and missing operator exercises, with the option to include decimal numbers. Each session is fully configurable: duration, number of operations and exercise type. At the end, the app guides students through autonomous error correction, allowing up to <strong>three attempts</strong> per operation before revealing the answer.</p><p>The <strong>session history</strong> automatically records date, time, number of errors, average response speed and settings used — giving teachers a quick overview of each student's progress. A <strong>PDF worksheet generator</strong> is also available, printable with or without an answer key.</p><p>The application is available in Italian, German and English, runs on any device without installation, and stores data locally on the device.</p></>}
+              </div>
+            </>)}
+          </div>
+        </div>
+      )}
+      <div className="version-tag">v 1.7.8</div>
+    </div>
+  );
+
+  // ===== PLAYING SCREEN =====
+  if (phase === "playing") {
+    const progress = (currentIndex / exercises.length) * 100;
+    return (
+      <div className="play-screen">
+        <div style={{width:'100%', maxWidth:560}}>
+          <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8}}>
+            <span style={{fontSize:13, fontWeight:800, color:'rgba(255,255,255,0.5)'}}>
+              🎯 {currentIndex + 1} / {exercises.length}
+            </span>
+            <span style={{fontSize:13, fontWeight:800, color:'rgba(255,255,255,0.5)'}}>
+              {studentName} 👤
+            </span>
+          </div>
+          <div className="progress-bar-wrap">
+            <div className="progress-bar-fill" style={{width: progress + '%'}}></div>
+          </div>
+        </div>
+
+        <div className="play-card">
+          <div className="timer-badge">
+            {Math.floor(timeLeft/60)}:{(timeLeft%60).toString().padStart(2,'0')}
+          </div>
+
+          <div className="question-row">
+            <span className="text-part">{superNF(exercises[currentIndex].qPre)}</span>
+            <input
+              className="input-field"
+              value={answer}
+              autoFocus
+              placeholder="💡"
+              onChange={e => setAnswer(exercises[currentIndex].isOp ? smartReplace(e.target.value) : e.target.value)}
+              onKeyDown={e => e.key==='Enter' && nextQuestion()}
+            />
+            <span className="text-part">{superNF(exercises[currentIndex].qPost)}</span>
+          </div>
+          <p className="hint-text">{t.inputHint} &nbsp;·&nbsp; ⏎ {t.pressEnter}</p>
+        </div>
+
+        <div style={{display:'flex', gap:10, marginTop:8, flexWrap:'wrap', justifyContent:'center'}}>
+          {Array.from({length: exercises.length}).map((_, i) => (
+            <div key={i} style={{
+              width: 12, height: 12, borderRadius: '50%',
+              background: i < currentIndex
+                ? (allDone[i]?.correct ? '#06D6A0' : '#EF233C')
+                : i === currentIndex ? '#FFD93D' : 'rgba(255,255,255,0.15)',
+              transition: 'background 0.3s'
+            }}></div>
+          ))}
+        </div>
+        <button className="btn-stop" onClick={stopGame}>
+          {lang==='it'?'⏹ Interrompi':lang==='de'?'⏹ Abbrechen':'⏹ Stop'}
+        </button>
+      </div>
+    );
+  }
+
+  // ===== END SCREEN =====
+  if (phase === "end") {
+    const rows = []; for (let i = 0; i < allDone.length; i += 2) rows.push(allDone.slice(i, i + 2));
+    const correct = allDone.filter(x => x.correct).length;
+    const wrong = allDone.filter(x => !x.correct).length;
+    const emoji = wrong === 0 ? '🏆' : wrong <= 2 ? '🌟' : wrong <= 5 ? '💪' : '😊';
+
+    return (
+      <div className="screen">
+        <div className="card">
+          <span className="trophy">{mascot}</span>
+          <h2 className="end-header">{t.congrats}</h2>
+          <p style={{color:'rgba(255,255,255,0.6)', fontWeight:700, marginBottom:14}}>{studentName}</p>
+
+          <div className="score-pills">
+            <span className="pill pill-green">✅ {correct} corrette</span>
+            {wrong > 0 && <span className="pill pill-red">❌ {wrong} errori</span>}
+            <span className="pill pill-blue">⏱ {formatDur(Math.floor((Date.now() - sessionStart) / 1000))}</span>
+          </div>
+
+          <table className="summary-table">
+            <tbody>
+              {rows.map((r, idx) => (
+                <tr key={idx}>
+                  {r.map((ex, i) => (
+                    <td key={i}>
+                      {superNF(ex.qPre)}{' '}
+                      {ex.correct
+                        ? <span className="correct-ans">{superNF(ex.a)}</span>
+                        : <>
+                            <span className="user-ans-red">{superNF(ex.userAns)}</span>
+                            <input
+                              ref={el => corrRefs.current[ex.id] = el}
+                              className={`input-corr ${corrMatchesTarget(corrections[ex.id]||"", ex)?'ok':''} ${(corrAttempts[ex.id]||0)>=2 && !corrMatchesTarget(corrections[ex.id]||"",ex)?'hint':''}`}
+                              value={corrections[ex.id] || ""}
+                              onChange={e => handleCorrection(ex.id, e.target.value, ex)}
+                              onBlur={() => handleCorrBlur(ex.id, ex)}
+                              onKeyDown={e => handleCorrKeyDown(e, ex.id, ex)}
+                              placeholder=""
+                            />
+                          </>
+                      }
+                      {' '}{superNF(ex.qPost)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <button className="btn-exit" onClick={saveAndExit}>{t.back}</button>
+        </div>
+        <div className="version-tag">v 1.7.8</div>
+      </div>
+    );
+  }
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

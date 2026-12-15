@@ -1,0 +1,33 @@
+name: Archivio - Database availability
+
+on:
+  schedule:
+    - cron: '17 6,12,18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/archivio-healthcheck.yml'
+
+permissions: {}
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check database availability
+        env:
+          SUPABASE_URL: https://zgttdyhzwjzknkuleqxi.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_NVPhNIxjo3n0MfcLWZLDzw__oBiXFSy
+        run: |
+          set -euo pipefail
+          result=$(curl --silent --show-error --fail \
+            --connect-timeout 10 --max-time 25 \
+            --retry 2 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/archivio_healthcheck" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            --data '{}')
+          test "$result" = "true"
+          echo "Database operativo"

@@ -30,8 +30,9 @@ def visible(p):
     return not any(x.startswith(".") or x in ("scripts", "assets", "images", "immagini", "documenti") for x in p.relative_to(root).parts)
 def page(p):
     return p.is_file() and p.suffix.lower() in (".html", ".htm") and p.name.lower() != "index.html" and 'name="portal-redirect"' not in p.read_text(encoding="utf-8", errors="replace")
-template = index.read_text(encoding="utf-8")
+template = (root / "scripts" / "public_index_template.html").read_text(encoding="utf-8")
 def generate(directory):
+    if directory == root: return
     target = directory / "index.html"
     if not target.exists():
         source = template.replace("<title>Hubpes · Mein Web-Portal</title>", "<title>" + html.escape(directory.name) + " · Hubpes</title>").replace("Alles Wichtige. An einem Ort.", html.escape(directory.name)).replace('<section class="hero">', '<p><a class="button" href="../">← Zurück</a></p><section class="hero">')

@@ -10,3 +10,7 @@
 .note-cell .edit-icon{display:inline-flex;align-items:center;justify-content:center;padding:3px;border:0;background:transparent;color:#365b46;border-radius:4px;vertical-align:middle}.note-cell .edit-icon:hover,.note-cell .edit-icon:focus-visible{background:#e5eee4;outline:1px solid #54775b}.danger{color:#a12727;border-color:#cc9999;background:#fff;margin-left:auto}.danger:hover{background:#fcecec}.financial-totals td:first-child{width:32px;padding:5px 4px}
 
 .financial-totals .total-amount{display:block;white-space:nowrap}.financial-totals .total-filled-count{display:block;font-size:10px;font-weight:400;color:#66736c;line-height:1.35;margin-top:3px;white-space:nowrap}.financial-totals td{vertical-align:top}
+
+/* Financial columns: align headings, amounts and populated-value counts to the right. */
+#archive table :is(th,td):is(:nth-child(10),:nth-child(n+12)){text-align:right;font-variant-numeric:tabular-nums}
+#archive .financial-totals .financial-total{text-align:right}

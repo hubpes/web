@@ -14,3 +14,5 @@
 /* Financial columns: align headings, amounts and populated-value counts to the right. */
 #archive table :is(th,td):is(:nth-child(10),:nth-child(n+12)){text-align:right;font-variant-numeric:tabular-nums}
 #archive .financial-totals .financial-total{text-align:right}
+
+.header-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}.language-switch{display:flex;gap:3px;border:1px solid #8da49a;border-radius:7px;padding:3px}.language-switch button{background:transparent;color:#fff;border:0;border-radius:4px;padding:5px 9px;font-size:12px}.language-switch button[aria-pressed="true"]{background:#fff;color:#263e35}.header-actions #logout{display:inline-flex;align-items:center;gap:7px;background:transparent;color:#fff;border:1px solid #a8bcb2;padding:8px 12px}.header-actions #logout:hover{background:#365b46}.header-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:600px){header{flex-wrap:wrap}.header-actions{gap:8px}header h1{font-size:25px}header p{font-size:9px}}

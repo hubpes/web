@@ -32,3 +32,6 @@
 
 /* Blinking amount on every unmatched balance, including missing allocations. */
 .balance-amount-alert{color:#b91c1c;font-weight:800;animation:balance-alert-pulse 1.6s ease-in-out infinite}input.balance-amount-alert{border-color:#b91c1c;background:#fff2f2}@keyframes balance-alert-pulse{0%,100%{color:#b91c1c}50%{color:#e48787}}@media(prefers-reduced-motion:reduce){.balance-amount-alert{animation:none;color:#b91c1c}}
+
+/* Compact archive: hide all columns after Saldo, including the totals row. */
+#archive-table.compact-columns tr > :nth-child(n+11){display:none}.balance-heading{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}#archive .column-toggle{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:4px;padding:0;color:#365b46;background:transparent;vertical-align:middle}#archive .column-toggle:hover,#archive .column-toggle:focus-visible{background:#d3e2d2;outline:1px solid #54775b}.column-toggle-triangle{display:block;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid currentColor;transform:rotate(0deg);transition:transform .15s ease}.column-toggle[aria-expanded=true] .column-toggle-triangle{transform:rotate(90deg)}@media(prefers-reduced-motion:reduce){.column-toggle-triangle{transition:none}}

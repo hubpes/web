@@ -24,3 +24,6 @@
 .logout-stack{display:flex;flex-direction:column;align-items:center;gap:3px}.logout-stack #logout{align-self:stretch;justify-content:center}.logout-stack #logout-countdown{font-size:12px;line-height:1.35;color:#b0c6b7;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.015em}
 
 .logout-stack{gap:4px}.logout-stack #logout-countdown{display:block;text-align:center;min-height:16px}
+
+/* Equal header controls; countdown remains below the logout button. */
+.header-actions{align-items:flex-start}.header-actions .language-switch,.header-actions #logout{width:120px;height:40px;box-sizing:border-box;border:1px solid #a8bcb2;border-radius:7px;flex-shrink:0}.header-actions .language-switch{padding:3px;align-items:stretch}.header-actions .language-switch button{flex:1 1 0;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}.header-actions .logout-stack{width:120px}.header-actions #logout{padding:0 6px;justify-content:center;white-space:nowrap;font-size:13px}.header-actions #logout svg{flex-shrink:0}
